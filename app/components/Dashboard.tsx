@@ -19,9 +19,54 @@ export type Project = {
   sortOrder: number;
 };
 
+type StageKey = "scriptDone" | "assetsDone" | "productionDone" | "delivered";
+
 function clampProgress(value: number, total: number) {
   if (!total) return 0;
   return Math.max(0, Math.min(100, Math.round((value / total) * 100)));
+}
+
+function weightedProgress(project: Project) {
+  const total = project.totalEpisodes;
+  return Math.round(
+    clampProgress(project.scriptDone, total) * 0.15 +
+      clampProgress(project.assetsDone, total) * 0.25 +
+      clampProgress(project.productionDone, total) * 0.45 +
+      clampProgress(project.delivered, total) * 0.15,
+  );
+}
+
+function milestone(project: Project) {
+  if (project.delivered >= project.totalEpisodes) {
+    return "全部集数已经交付，项目顺利完成";
+  }
+  if (project.delivered === 0) {
+    return project.productionDone > 0
+      ? `${project.productionDone} 集已完成制作，等待首集交付`
+      : "首集交付尚未开始";
+  }
+
+  const targets = [25, 50, 75, 100];
+  const nextPercent =
+    targets.find(
+      (target) =>
+        project.delivered <
+        Math.max(1, Math.ceil((project.totalEpisodes * target) / 100)),
+    ) ?? 100;
+  const nextCount = Math.max(
+    1,
+    Math.ceil((project.totalEpisodes * nextPercent) / 100),
+  );
+  const remaining = Math.max(0, nextCount - project.delivered);
+  return `已交付 ${project.delivered} 集，距离 ${nextPercent}% 节点还差 ${remaining} 集`;
+}
+
+function episodeState(project: Project, episode: number) {
+  if (episode <= project.delivered) return "delivered";
+  if (episode <= project.productionDone) return "production";
+  if (episode <= project.assetsDone) return "assets";
+  if (episode <= project.scriptDone) return "script";
+  return "planned";
 }
 
 function AnimatedNumber({ value }: { value: number }) {
@@ -81,7 +126,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => loadProjects(), 0);
-    const timer = window.setInterval(() => loadProjects(true), 8000);
+    const timer = window.setInterval(() => loadProjects(true), 3000);
     const handleVisibility = () => {
       if (document.visibilityState === "visible") loadProjects(true);
     };
@@ -101,19 +146,25 @@ export default function Dashboard() {
   if (error) return <main className="error-state">{error}</main>;
   if (!project) return <main className="loading-state">正在载入制作进度…</main>;
 
-  const overall = clampProgress(project.delivered, project.totalEpisodes);
-  const stages = [
-    { name: "剧本", value: project.scriptDone },
-    { name: "资产", value: project.assetsDone },
-    { name: "制作", value: project.productionDone },
-    { name: "交付", value: project.delivered },
+  const overall = weightedProgress(project);
+  const deliveryProgress = clampProgress(
+    project.delivered,
+    project.totalEpisodes,
+  );
+  const stages: Array<{ name: string; value: number; key: StageKey }> = [
+    { name: "剧本", value: project.scriptDone, key: "scriptDone" },
+    { name: "资产", value: project.assetsDone, key: "assetsDone" },
+    { name: "制作", value: project.productionDone, key: "productionDone" },
+    { name: "交付", value: project.delivered, key: "delivered" },
   ];
+  const visualNumber = project.code.split("/").at(-1)?.trim() || "01";
 
   return (
     <main
       className="dashboard-shell"
       style={{ "--accent": project.accent } as React.CSSProperties}
     >
+      <i className="update-scan" key={project.updatedAt} aria-hidden="true" />
       <header className="topbar">
         <div className="brand">
           <i className="brand-mark" aria-hidden="true" />
@@ -142,7 +193,10 @@ export default function Dashboard() {
           ))}
         </nav>
 
-        <section className="hero-grid" key={project.id}>
+        <section
+          className="hero-grid"
+          key={`${project.id}-${project.updatedAt}`}
+        >
           <div>
             <div className="eyebrow">
               {project.status}
@@ -151,13 +205,23 @@ export default function Dashboard() {
             <h1 className="project-title">{project.name}</h1>
             <p className="project-tagline">{project.tagline}</p>
 
-            <div className="hero-score">
-              <div className="score-number">
-                <AnimatedNumber value={overall} />
+            <div className="hero-lower">
+              <div className="project-visual" aria-hidden="true">
+                <span className="visual-label">AI ANIMATION ORIGINAL</span>
+                <strong>{visualNumber}</strong>
+                <i className="visual-orbit orbit-one" />
+                <i className="visual-orbit orbit-two" />
+                <span className="visual-caption">{project.code}</span>
               </div>
-              <div className="score-meta">
-                <strong>% OVERALL</strong>
-                <span>按已交付集数计算</span>
+
+              <div className="hero-score">
+                <div className="score-number">
+                  <AnimatedNumber value={overall} />
+                </div>
+                <div className="score-meta">
+                  <strong>% PRODUCTION</strong>
+                  <span>四阶段加权制作进度</span>
+                </div>
               </div>
             </div>
           </div>
@@ -166,7 +230,7 @@ export default function Dashboard() {
             {stages.map((stage, index) => {
               const percent = clampProgress(stage.value, project.totalEpisodes);
               return (
-                <div className="stage-row" key={stage.name}>
+                <div className="stage-row" key={stage.key}>
                   <div className="stage-head">
                     <span className="stage-index">0{index + 1}</span>
                     <span className="stage-name">{stage.name}</span>
@@ -174,12 +238,59 @@ export default function Dashboard() {
                       <b>{stage.value}</b> / {project.totalEpisodes} 集
                     </span>
                   </div>
-                  <div className="track">
-                    <div className="track-fill" style={{ width: `${percent}%` }} />
+                  <div className="track" title={`${percent}%`}>
+                    <div
+                      className="track-fill"
+                      style={{ width: `${percent}%` }}
+                    />
                   </div>
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        <section className="episode-section">
+          <div className="episode-header">
+            <div>
+              <span className="section-kicker">EPISODE PIPELINE</span>
+              <h2>集数生产矩阵</h2>
+            </div>
+            <p>{milestone(project)}</p>
+          </div>
+          <div className="episode-grid">
+            {Array.from({ length: project.totalEpisodes }, (_, index) => {
+              const episode = index + 1;
+              const state = episodeState(project, episode);
+              return (
+                <div
+                  className={`episode-cell ${state}`}
+                  key={episode}
+                  style={{ animationDelay: `${Math.min(index * 28, 560)}ms` }}
+                  title={`第 ${episode} 集 · ${
+                    state === "delivered"
+                      ? "已交付"
+                      : state === "production"
+                        ? "制作完成"
+                        : state === "assets"
+                          ? "资产完成"
+                          : state === "script"
+                            ? "剧本完成"
+                            : "待开始"
+                  }`}
+                >
+                  <span>EP</span>
+                  <b>{String(episode).padStart(2, "0")}</b>
+                </div>
+              );
+            })}
+          </div>
+          <div className="episode-legend">
+            <span className="legend-delivered">已交付</span>
+            <span className="legend-production">制作完成</span>
+            <span className="legend-assets">资产完成</span>
+            <span className="legend-script">剧本完成</span>
+            <span className="legend-planned">待开始</span>
           </div>
         </section>
 
@@ -188,10 +299,11 @@ export default function Dashboard() {
             <span className="stat-label">CURRENT DELIVERY</span>
             <span className="stat-value">
               已交付 {project.delivered} 集 · 计划 {project.totalEpisodes} 集
+              <small>{deliveryProgress}%</small>
             </span>
           </div>
           <div className="stat">
-            <span className="stat-label">IN PRODUCTION</span>
+            <span className="stat-label">READY TO DELIVER</span>
             <span className="stat-value">
               {Math.max(0, project.productionDone - project.delivered)} 集待交付
             </span>
@@ -203,7 +315,7 @@ export default function Dashboard() {
         </section>
 
         <footer className="footer">
-          <span>DATA REFRESHES EVERY 8 SECONDS</span>
+          <span>DATA REFRESHES EVERY 3 SECONDS</span>
           <Link href="/manage" className="manage-link">
             更新数据 →
           </Link>

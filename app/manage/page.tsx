@@ -4,11 +4,24 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Project } from "../components/Dashboard";
 
+type ProgressKey =
+  | "scriptDone"
+  | "assetsDone"
+  | "productionDone"
+  | "delivered";
+
 const colors = [
   { label: "酸性青柠", value: "#d8ff5f" },
   { label: "数字蓝", value: "#64b5ff" },
   { label: "珊瑚红", value: "#ff755d" },
   { label: "电光紫", value: "#b69cff" },
+];
+
+const progressFields: Array<{ key: ProgressKey; label: string }> = [
+  { key: "scriptDone", label: "剧本完成" },
+  { key: "assetsDone", label: "资产完成" },
+  { key: "productionDone", label: "制作完成" },
+  { key: "delivered", label: "交付集数" },
 ];
 
 const emptyProject: Project = {
@@ -62,21 +75,54 @@ export default function ManagePage() {
     setNote("");
   }
 
-  async function save() {
-    setSaving(true);
-    setNote("");
-    const isNew = !draft.id;
+  async function persist(project: Project) {
     const response = await fetch("/api/projects", {
-      method: isNew ? "POST" : "PUT",
+      method: project.id ? "PUT" : "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(draft),
+      body: JSON.stringify(project),
     });
     const data = (await response.json()) as { project?: Project; error?: string };
     if (!response.ok || !data.project) {
-      setNote(data.error ?? "保存失败");
-    } else {
-      await refresh(data.project.id);
-      setNote("已保存，前台将在几秒内同步");
+      throw new Error(data.error ?? "保存失败");
+    }
+    return data.project;
+  }
+
+  async function save() {
+    setSaving(true);
+    setNote("");
+    try {
+      const saved = await persist(draft);
+      await refresh(saved.id);
+      setNote("已保存，前台将在 3 秒内同步");
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "保存失败");
+    }
+    setSaving(false);
+  }
+
+  async function adjustProgress(key: ProgressKey, delta: number) {
+    const value = Math.max(
+      0,
+      Math.min(draft.totalEpisodes, draft[key] + delta),
+    );
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    setNote(draft.id ? "自动保存中…" : "新项目请先保存");
+
+    if (!draft.id) return;
+
+    setSaving(true);
+    try {
+      const saved = await persist(next);
+      setDraft(saved);
+      setProjects((current) =>
+        current.map((project) => (project.id === saved.id ? saved : project)),
+      );
+      setNote(`${progressFields.find((field) => field.key === key)?.label}已更新`);
+    } catch (error) {
+      setDraft(draft);
+      setNote(error instanceof Error ? error.message : "保存失败");
     }
     setSaving(false);
   }
@@ -128,6 +174,10 @@ export default function ManagePage() {
         </nav>
 
         <section className="editor">
+          <div className="editor-tip">
+            <span>QUICK UPDATE</span>
+            点击数字两侧的 − / ＋ 会立即保存，文字内容修改后请点击底部保存。
+          </div>
           <div className="form-grid">
             <div className="field">
               <label htmlFor="name">项目名称</label>
@@ -189,30 +239,47 @@ export default function ManagePage() {
             </div>
 
             <div className="progress-editor">
-              {[
-                ["scriptDone", "剧本完成"],
-                ["assetsDone", "资产完成"],
-                ["productionDone", "制作完成"],
-                ["delivered", "交付集数"],
-              ].map(([key, label]) => (
+              {progressFields.map(({ key, label }) => (
                 <div className="number-card" key={key}>
                   <label htmlFor={key}>{label}</label>
-                  <input
-                    id={key}
-                    type="number"
-                    min="0"
-                    max={draft.totalEpisodes}
-                    value={draft[key as keyof Project] as number}
-                    onChange={(event) =>
-                      update(
-                        key as keyof Project,
-                        Math.max(
-                          0,
-                          Math.min(draft.totalEpisodes, Number(event.target.value)),
-                        ) as never,
-                      )
-                    }
-                  />
+                  <div className="number-stepper">
+                    <button
+                      type="button"
+                      aria-label={`${label}减一`}
+                      disabled={saving || draft[key] <= 0}
+                      onClick={() => adjustProgress(key, -1)}
+                    >
+                      −
+                    </button>
+                    <input
+                      id={key}
+                      type="number"
+                      min="0"
+                      max={draft.totalEpisodes}
+                      value={draft[key]}
+                      onChange={(event) =>
+                        update(
+                          key,
+                          Math.max(
+                            0,
+                            Math.min(
+                              draft.totalEpisodes,
+                              Number(event.target.value),
+                            ),
+                          ),
+                        )
+                      }
+                    />
+                    <button
+                      type="button"
+                      aria-label={`${label}加一`}
+                      disabled={saving || draft[key] >= draft.totalEpisodes}
+                      onClick={() => adjustProgress(key, 1)}
+                    >
+                      ＋
+                    </button>
+                  </div>
+                  <span className="number-total">/ {draft.totalEpisodes} 集</span>
                 </div>
               ))}
             </div>
@@ -234,7 +301,7 @@ export default function ManagePage() {
               disabled={saving || !draft.name.trim()}
               onClick={save}
             >
-              {saving ? "保存中…" : "保存更新"}
+              {saving ? "保存中…" : "保存全部修改"}
             </button>
           </div>
         </section>
