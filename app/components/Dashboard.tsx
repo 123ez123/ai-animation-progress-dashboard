@@ -273,25 +273,25 @@ export default function Dashboard() {
             {Array.from({ length: project.totalEpisodes }, (_, index) => {
               const episode = index + 1;
               const state = episodeState(project, episode);
+              const stateLabel =
+                state === "delivered"
+                  ? "已交付"
+                  : state === "production"
+                    ? "制作完成"
+                    : state === "assets"
+                      ? "资产完成"
+                      : state === "script"
+                        ? "剧本完成"
+                        : "待开始";
               return (
                 <div
                   className={`episode-cell ${state}`}
                   key={episode}
                   style={{ animationDelay: `${Math.min(index * 28, 560)}ms` }}
-                  title={`第 ${episode} 集 · ${
-                    state === "delivered"
-                      ? "已交付"
-                      : state === "production"
-                        ? "制作完成"
-                        : state === "assets"
-                          ? "资产完成"
-                          : state === "script"
-                            ? "剧本完成"
-                            : "待开始"
-                  }`}
+                  title={`第 ${episode} 集 · ${stateLabel}`}
                 >
-                  <span>第</span>
-                  <b>{String(episode).padStart(2, "0")}</b>
+                  <b>第 {String(episode).padStart(2, "0")} 集</b>
+                  <span>{stateLabel}</span>
                 </div>
               );
             })}

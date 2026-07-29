@@ -272,7 +272,7 @@ body {
 
 .section-kicker {
   color: #c49870;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .episode-header h2 {
@@ -282,10 +282,17 @@ body {
 .episode-header p {
   color: #b3a8b1;
   background: rgba(255,255,255,.055);
-  font-size: 14px;
+  font-size: 15px;
+}
+
+.episode-grid {
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 9px;
 }
 
 .episode-cell {
+  min-height: 78px;
+  padding: 12px;
   border: 1px solid rgba(237,218,199,.12);
   border-radius: 13px;
   background: rgba(255,255,255,.035);
@@ -293,6 +300,17 @@ body {
   box-shadow:
     0 8px 16px rgba(0,0,0,.12),
     inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+.episode-cell b {
+  font: 600 15px var(--font-geist-mono), monospace;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+.episode-cell span {
+  font: 500 12px var(--font-geist-sans), sans-serif;
+  letter-spacing: .04em;
 }
 
 .episode-cell:hover {
@@ -330,7 +348,8 @@ body {
 
 .episode-legend {
   color: #aaa0ac;
-  font-size: 11px;
+  font-size: 14px;
+  gap: 20px;
 }
 
 .bottom-strip {
