@@ -200,14 +200,7 @@ export default function Dashboard() {
               onClick={() => setSelectedId(item.id)}
               type="button"
             >
-              <span className="project-pill-head">
-                <b>{item.name}</b>
-                <em>{weightedProgress(item)}%</em>
-              </span>
-              <small>{displayStatus(item.status)}</small>
-              <i aria-hidden="true">
-                <span style={{ width: `${weightedProgress(item)}%` }} />
-              </i>
+              {item.name}
             </button>
           ))}
         </nav>
