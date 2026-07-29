@@ -170,12 +170,12 @@ export default function Dashboard() {
           <i className="brand-mark" aria-hidden="true" />
           <div>
             <b>FRAMEFLOW</b>
-            <span>AI PRODUCTION</span>
+            <span>ANIMATION STUDIO</span>
           </div>
         </div>
         <div className="live-indicator">
           <i className="live-dot" />
-          LIVE DATA
+          NOW CREATING
         </div>
       </header>
 
@@ -207,7 +207,7 @@ export default function Dashboard() {
 
             <div className="hero-lower">
               <div className="project-visual" aria-hidden="true">
-                <span className="visual-label">AI ANIMATION ORIGINAL</span>
+                <span className="visual-label">3D ANIMATION ORIGINAL</span>
                 <strong>{visualNumber}</strong>
                 <i className="visual-orbit orbit-one" />
                 <i className="visual-orbit orbit-two" />

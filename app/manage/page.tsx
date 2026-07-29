@@ -11,10 +11,10 @@ type ProgressKey =
   | "delivered";
 
 const colors = [
-  { label: "酸性青柠", value: "#d8ff5f" },
-  { label: "数字蓝", value: "#64b5ff" },
-  { label: "珊瑚红", value: "#ff755d" },
-  { label: "电光紫", value: "#b69cff" },
+  { label: "樱花粉", value: "#ff8fbd" },
+  { label: "晴空蓝", value: "#79b9ff" },
+  { label: "蜜桃橙", value: "#ff9b72" },
+  { label: "梦境紫", value: "#a38aff" },
 ];
 
 const progressFields: Array<{ key: ProgressKey; label: string }> = [
@@ -35,7 +35,7 @@ const emptyProject: Project = {
   assetsDone: 0,
   productionDone: 0,
   delivered: 0,
-  accent: "#d8ff5f",
+  accent: "#ff8fbd",
   updatedAt: new Date().toISOString(),
   sortOrder: 99,
 };
