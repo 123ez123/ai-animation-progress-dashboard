@@ -39,7 +39,7 @@ body {
   height: 100%;
   display: block;
   object-fit: cover;
-  opacity: .17;
+  opacity: .27;
   filter: blur(3px) saturate(.72) contrast(.92);
   transform: scale(1.025);
   mask-image: linear-gradient(
