@@ -33,6 +33,22 @@ const schemaSql = `CREATE TABLE IF NOT EXISTS projects (
   sort_order INTEGER NOT NULL
 )`;
 
+const episodeSchemaSql = `CREATE TABLE IF NOT EXISTS episode_progress (
+  project_id TEXT NOT NULL,
+  episode_number INTEGER NOT NULL,
+  stage TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (project_id, episode_number)
+)`;
+
+const episodeStages = new Set([
+  "planned",
+  "script",
+  "assets",
+  "production",
+  "delivered",
+]);
+
 const seeds = [
   {
     id: "project-nebula",
@@ -87,6 +103,7 @@ function db() {
 async function ensureDatabase() {
   const binding = db();
   await binding.prepare(schemaSql).run();
+  await binding.prepare(episodeSchemaSql).run();
   const columns = await binding
     .prepare("PRAGMA table_info(projects)")
     .all<{ name: string }>();
@@ -177,12 +194,68 @@ function mapProject(row: Record<string, unknown>) {
   };
 }
 
+function defaultEpisodeStage(
+  project: ReturnType<typeof mapProject>,
+  episode: number,
+) {
+  if (episode <= Number(project.delivered)) return "delivered";
+  if (episode <= Number(project.productionDone)) return "production";
+  if (episode <= Number(project.assetsDone)) return "assets";
+  if (episode <= Number(project.scriptDone)) return "script";
+  return "planned";
+}
+
+async function attachEpisodeProgress(
+  projects: Array<ReturnType<typeof mapProject>>,
+) {
+  if (projects.length === 0) return projects;
+  const rows = await db()
+    .prepare(
+      `SELECT project_id, episode_number, stage
+       FROM episode_progress
+       ORDER BY project_id, episode_number`,
+    )
+    .all<{
+      project_id: string;
+      episode_number: number;
+      stage: string;
+    }>();
+  const overrides = new Map<string, Map<number, string>>();
+  for (const row of rows.results) {
+    if (!episodeStages.has(row.stage)) continue;
+    if (!overrides.has(row.project_id)) {
+      overrides.set(row.project_id, new Map());
+    }
+    overrides.get(row.project_id)?.set(Number(row.episode_number), row.stage);
+  }
+
+  return projects.map((project) => {
+    const projectOverrides = overrides.get(String(project.id));
+    const total = Number(project.totalEpisodes);
+    return {
+      ...project,
+      episodeProgress: Array.from({ length: total }, (_, index) => {
+        const episode = index + 1;
+        return (
+          projectOverrides?.get(episode) ??
+          defaultEpisodeStage(project, episode)
+        );
+      }),
+      episodeOverrides: Array.from(projectOverrides?.keys() ?? []).sort(
+        (a, b) => a - b,
+      ),
+    };
+  });
+}
+
 async function findProject(id: string) {
   const row = await db()
     .prepare("SELECT * FROM projects WHERE id = ?")
     .bind(id)
     .first<Record<string, unknown>>();
-  return row ? mapProject(row) : null;
+  if (!row) return null;
+  const [project] = await attachEpisodeProgress([mapProject(row)]);
+  return project;
 }
 
 export async function GET() {
@@ -191,7 +264,10 @@ export async function GET() {
     const result = await db()
       .prepare("SELECT * FROM projects ORDER BY sort_order ASC, updated_at DESC")
       .all<Record<string, unknown>>();
-    return Response.json({ projects: result.results.map(mapProject) });
+    const projects = await attachEpisodeProgress(
+      result.results.map(mapProject),
+    );
+    return Response.json({ projects });
   } catch (error) {
     return Response.json(
       { error: error instanceof Error ? error.message : "读取失败" },

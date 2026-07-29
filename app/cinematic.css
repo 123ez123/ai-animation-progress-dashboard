@@ -733,6 +733,170 @@ body {
   font-size: 12px;
 }
 
+.episode-progress-editor {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid rgba(235,216,196,.13);
+  border-radius: 20px;
+  background: rgba(16,13,22,.18);
+}
+
+.episode-editor-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.episode-editor-header span {
+  color: #c7a47e;
+  font-size: 12px;
+}
+
+.episode-editor-header h2 {
+  margin: 6px 0 0;
+  color: #eee4da;
+  font-size: 22px;
+}
+
+.episode-editor-header p {
+  max-width: 460px;
+  margin: 0;
+  color: #aaa0ac;
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: right;
+}
+
+.episode-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.episode-edit-cell {
+  min-height: 66px;
+  display: grid;
+  gap: 7px;
+  border: 1px solid rgba(235,216,196,.12);
+  border-radius: 11px;
+  padding: 10px 11px;
+  background: rgba(255,255,255,.035);
+  color: #9d939f;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.episode-edit-cell.overridden::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 50%;
+  background: #d8aa72;
+  box-shadow: 0 0 8px rgba(216,170,114,.35);
+}
+
+.episode-edit-cell:hover {
+  transform: translateY(-2px);
+  border-color: rgba(235,216,196,.28);
+}
+
+.episode-edit-cell b {
+  color: #ddd2d8;
+  font: 600 13px var(--font-geist-mono), monospace;
+}
+
+.episode-edit-cell span {
+  font-size: 12px;
+}
+
+.episode-edit-cell.script {
+  background: rgba(132,124,141,.11);
+}
+
+.episode-edit-cell.assets {
+  border-color: rgba(113,138,166,.28);
+  background: rgba(113,138,166,.12);
+}
+
+.episode-edit-cell.production {
+  border-color: rgba(217,130,118,.32);
+  background: rgba(217,130,118,.13);
+}
+
+.episode-edit-cell.delivered {
+  border-color: rgba(210,164,95,.4);
+  background: rgba(210,164,95,.17);
+}
+
+.episode-edit-cell.selected {
+  border-color: #e3c397;
+  box-shadow: 0 0 0 2px rgba(227,195,151,.18);
+}
+
+.episode-status-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(235,216,196,.1);
+}
+
+.episode-status-panel > strong {
+  min-width: 72px;
+  color: #eee4da;
+  font-size: 14px;
+}
+
+.episode-override-note {
+  color: #9f95a1;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.episode-status-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.episode-status-options button,
+.episode-reset {
+  border: 1px solid rgba(235,216,196,.13);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: rgba(255,255,255,.035);
+  color: #aaa0ac;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.episode-status-options button.active {
+  color: #251d28;
+  border-color: rgba(240,220,197,.3);
+  background: linear-gradient(145deg, #dfbd91, #bc8e68);
+}
+
+.episode-status-options button:disabled,
+.episode-reset:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.episode-reset {
+  margin-left: auto;
+  color: #c6a486;
+}
+
 .editor-actions {
   border-top-color: rgba(235,216,197,.11);
 }
@@ -1172,6 +1336,24 @@ body {
 
   .color-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .episode-editor-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .episode-editor-header p {
+    text-align: left;
+  }
+
+  .episode-status-panel {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .episode-reset {
+    margin-left: 0;
   }
 }
 

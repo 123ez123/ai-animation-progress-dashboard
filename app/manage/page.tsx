@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Project } from "../components/Dashboard";
+import type {
+  EpisodeStage,
+  Project,
+} from "../components/Dashboard";
 
 type ProgressKey =
   | "scriptDone"
@@ -32,6 +35,29 @@ const progressFields: Array<{ key: ProgressKey; label: string }> = [
   { key: "delivered", label: "交付集数" },
 ];
 
+const episodeStages: Array<{
+  value: EpisodeStage;
+  label: string;
+}> = [
+  { value: "planned", label: "待开始" },
+  { value: "script", label: "剧本完成" },
+  { value: "assets", label: "资产完成" },
+  { value: "production", label: "制作完成" },
+  { value: "delivered", label: "已交付" },
+];
+
+function defaultEpisodeStage(project: Project, episode: number): EpisodeStage {
+  if (episode <= project.delivered) return "delivered";
+  if (episode <= project.productionDone) return "production";
+  if (episode <= project.assetsDone) return "assets";
+  if (episode <= project.scriptDone) return "script";
+  return "planned";
+}
+
+function stageLabel(stage: EpisodeStage) {
+  return episodeStages.find((item) => item.value === stage)?.label ?? "待开始";
+}
+
 const emptyProject: Project = {
   id: "",
   name: "未命名项目",
@@ -54,6 +80,8 @@ export default function ManagePage() {
   const [selectedId, setSelectedId] = useState("");
   const [draft, setDraft] = useState<Project>(emptyProject);
   const [saving, setSaving] = useState(false);
+  const [savingEpisode, setSavingEpisode] = useState(false);
+  const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [note, setNote] = useState("");
 
   async function refresh(preferredId?: string) {
@@ -76,6 +104,7 @@ export default function ManagePage() {
   function selectProject(project: Project) {
     setSelectedId(project.id);
     setDraft(project);
+    setSelectedEpisode(1);
     setNote("");
   }
 
@@ -174,6 +203,55 @@ export default function ManagePage() {
     setSaving(false);
   }
 
+  async function saveEpisodeStage(stage: EpisodeStage) {
+    if (!draft.id) {
+      setNote("新项目请先保存，再设置分集状态");
+      return;
+    }
+    setSavingEpisode(true);
+    setNote(`正在保存第 ${selectedEpisode} 集状态…`);
+    try {
+      const response = await fetch("/api/episodes", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          projectId: draft.id,
+          episodeNumber: selectedEpisode,
+          stage,
+        }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "分集状态保存失败");
+      await refresh(draft.id);
+      setNote(`第 ${selectedEpisode} 集已设为“${stageLabel(stage)}”`);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "分集状态保存失败");
+    }
+    setSavingEpisode(false);
+  }
+
+  async function resetEpisodeStage() {
+    if (!draft.id) return;
+    setSavingEpisode(true);
+    setNote(`正在恢复第 ${selectedEpisode} 集…`);
+    try {
+      const query = new URLSearchParams({
+        projectId: draft.id,
+        episodeNumber: String(selectedEpisode),
+      });
+      const response = await fetch(`/api/episodes?${query}`, {
+        method: "DELETE",
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "恢复失败");
+      await refresh(draft.id);
+      setNote(`第 ${selectedEpisode} 集已恢复为按上方数字自动判断`);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "恢复失败");
+    }
+    setSavingEpisode(false);
+  }
+
   async function remove() {
     if (!draft.id || projects.length <= 1) return;
     await fetch(`/api/projects?id=${encodeURIComponent(draft.id)}`, {
@@ -213,6 +291,7 @@ export default function ManagePage() {
             onClick={() => {
               setSelectedId("");
               setDraft({ ...emptyProject });
+              setSelectedEpisode(1);
               setNote("");
             }}
           >
@@ -299,9 +378,11 @@ export default function ManagePage() {
                 type="number"
                 min="1"
                 value={draft.totalEpisodes}
-                onChange={(event) =>
-                  update("totalEpisodes", Math.max(1, Number(event.target.value)))
-                }
+                onChange={(event) => {
+                  const total = Math.max(1, Number(event.target.value));
+                  update("totalEpisodes", total);
+                  setSelectedEpisode((current) => Math.min(current, total));
+                }}
               />
             </div>
             <div className="field full">
@@ -368,6 +449,83 @@ export default function ManagePage() {
                   <span className="number-total">/ {draft.totalEpisodes} 集</span>
                 </div>
               ))}
+            </div>
+
+            <div className="episode-progress-editor">
+              <div className="episode-editor-header">
+                <div>
+                  <span>逐集状态调整</span>
+                  <h2>选择需要单独修改的集数</h2>
+                </div>
+                <p>只保存你主动调整的单集，不会改动上方已经录入的四阶段数字。</p>
+              </div>
+              <div className="episode-edit-grid">
+                {Array.from({ length: draft.totalEpisodes }, (_, index) => {
+                  const episode = index + 1;
+                  const stage =
+                    draft.episodeProgress?.[index] ??
+                    defaultEpisodeStage(draft, episode);
+                  return (
+                    <button
+                      type="button"
+                      key={episode}
+                      className={`episode-edit-cell ${stage} ${
+                        draft.episodeOverrides?.includes(episode)
+                          ? "overridden"
+                          : ""
+                      } ${
+                        selectedEpisode === episode ? "selected" : ""
+                      }`}
+                      title={
+                        draft.episodeOverrides?.includes(episode)
+                          ? "该集已单独设置状态"
+                          : "该集按上方数字自动判断"
+                      }
+                      aria-pressed={selectedEpisode === episode}
+                      onClick={() => setSelectedEpisode(episode)}
+                    >
+                      <b>第 {String(episode).padStart(2, "0")} 集</b>
+                      <span>{stageLabel(stage)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="episode-status-panel">
+                <strong>第 {String(selectedEpisode).padStart(2, "0")} 集</strong>
+                <span className="episode-override-note">
+                  {draft.episodeOverrides?.includes(selectedEpisode)
+                    ? "已单独设置"
+                    : "当前为自动判断"}
+                </span>
+                <div className="episode-status-options">
+                  {episodeStages.map((stage) => {
+                    const currentStage =
+                      draft.episodeProgress?.[selectedEpisode - 1] ??
+                      defaultEpisodeStage(draft, selectedEpisode);
+                    return (
+                      <button
+                        type="button"
+                        key={stage.value}
+                        className={`${stage.value} ${
+                          currentStage === stage.value ? "active" : ""
+                        }`}
+                        disabled={savingEpisode || !draft.id}
+                        onClick={() => saveEpisodeStage(stage.value)}
+                      >
+                        {stage.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className="episode-reset"
+                  disabled={savingEpisode || !draft.id}
+                  onClick={resetEpisodeStage}
+                >
+                  恢复自动判断
+                </button>
+              </div>
             </div>
           </div>
 
