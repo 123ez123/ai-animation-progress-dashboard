@@ -273,6 +273,37 @@ body {
   text-shadow: 0 12px 35px rgba(0,0,0,.25);
 }
 
+.hero-lower.score-only {
+  grid-template-columns: 1fr;
+  margin-top: clamp(42px, 6vw, 78px);
+}
+
+.score-only .score-number {
+  display: flex;
+  align-items: flex-start;
+  font-size: clamp(132px, 17vw, 236px);
+  line-height: .68;
+}
+
+.score-percent {
+  margin: .04em 0 0 .12em;
+  font-size: .25em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.score-only .score-meta {
+  padding-bottom: 3px;
+}
+
+.score-only .score-meta strong {
+  font-size: 16px;
+}
+
+.score-only .score-meta span {
+  font-size: 14px;
+}
+
 .score-meta strong {
   color: #e9ded3;
   font-size: 14px;
@@ -1174,5 +1205,9 @@ body {
 
   .cover-editor {
     grid-template-columns: 1fr;
+  }
+
+  .score-only .score-number {
+    font-size: clamp(112px, 38vw, 154px);
   }
 }
