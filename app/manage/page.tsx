@@ -39,23 +39,19 @@ const episodeStages: Array<{
   value: EpisodeStage;
   label: string;
 }> = [
-  { value: "planned", label: "待开始" },
-  { value: "script", label: "剧本完成" },
-  { value: "assets", label: "资产完成" },
-  { value: "production", label: "制作完成" },
+  { value: "unmade", label: "未制作" },
+  { value: "producing", label: "制作中" },
+  { value: "revision", label: "返修中" },
+  { value: "completed", label: "制作完成" },
   { value: "delivered", label: "已交付" },
 ];
 
-function defaultEpisodeStage(project: Project, episode: number): EpisodeStage {
-  if (episode <= project.delivered) return "delivered";
-  if (episode <= project.productionDone) return "production";
-  if (episode <= project.assetsDone) return "assets";
-  if (episode <= project.scriptDone) return "script";
-  return "planned";
+function defaultEpisodeStage(): EpisodeStage {
+  return "unmade";
 }
 
 function stageLabel(stage: EpisodeStage) {
-  return episodeStages.find((item) => item.value === stage)?.label ?? "待开始";
+  return episodeStages.find((item) => item.value === stage)?.label ?? "未制作";
 }
 
 const emptyProject: Project = {
@@ -245,7 +241,7 @@ export default function ManagePage() {
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error ?? "恢复失败");
       await refresh(draft.id);
-      setNote(`第 ${selectedEpisode} 集已恢复为按上方数字自动判断`);
+      setNote(`第 ${selectedEpisode} 集已恢复为默认“未制作”`);
     } catch (error) {
       setNote(error instanceof Error ? error.message : "恢复失败");
     }
@@ -464,7 +460,7 @@ export default function ManagePage() {
                   const episode = index + 1;
                   const stage =
                     draft.episodeProgress?.[index] ??
-                    defaultEpisodeStage(draft, episode);
+                    defaultEpisodeStage();
                   return (
                     <button
                       type="button"
@@ -479,7 +475,7 @@ export default function ManagePage() {
                       title={
                         draft.episodeOverrides?.includes(episode)
                           ? "该集已单独设置状态"
-                          : "该集按上方数字自动判断"
+                          : "该集为默认“未制作”"
                       }
                       aria-pressed={selectedEpisode === episode}
                       onClick={() => setSelectedEpisode(episode)}
@@ -495,13 +491,13 @@ export default function ManagePage() {
                 <span className="episode-override-note">
                   {draft.episodeOverrides?.includes(selectedEpisode)
                     ? "已单独设置"
-                    : "当前为自动判断"}
+                    : "当前为默认状态"}
                 </span>
                 <div className="episode-status-options">
                   {episodeStages.map((stage) => {
                     const currentStage =
                       draft.episodeProgress?.[selectedEpisode - 1] ??
-                      defaultEpisodeStage(draft, selectedEpisode);
+                      defaultEpisodeStage();
                     return (
                       <button
                         type="button"
@@ -523,7 +519,7 @@ export default function ManagePage() {
                   disabled={savingEpisode || !draft.id}
                   onClick={resetEpisodeStage}
                 >
-                  恢复自动判断
+                  恢复默认未制作
                 </button>
               </div>
             </div>

@@ -5,10 +5,10 @@ import Link from "next/link";
 import ScheduleCalendar from "./ScheduleCalendar";
 
 export type EpisodeStage =
-  | "planned"
-  | "script"
-  | "assets"
-  | "production"
+  | "unmade"
+  | "producing"
+  | "revision"
+  | "completed"
   | "delivered";
 
 export type Project = {
@@ -37,54 +37,23 @@ function clampProgress(value: number, total: number) {
   return Math.max(0, Math.min(100, Math.round((value / total) * 100)));
 }
 
-function effectiveCounts(project: Project) {
-  if (!project.episodeProgress?.length) {
-    return {
-      scriptDone: project.scriptDone,
-      assetsDone: project.assetsDone,
-      productionDone: project.productionDone,
-      delivered: project.delivered,
-    };
-  }
-  const ranks: Record<EpisodeStage, number> = {
-    planned: 0,
-    script: 1,
-    assets: 2,
-    production: 3,
-    delivered: 4,
-  };
-  return project.episodeProgress.reduce(
-    (counts, stage) => {
-      const rank = ranks[stage] ?? 0;
-      if (rank >= 1) counts.scriptDone += 1;
-      if (rank >= 2) counts.assetsDone += 1;
-      if (rank >= 3) counts.productionDone += 1;
-      if (rank >= 4) counts.delivered += 1;
-      return counts;
-    },
-    { scriptDone: 0, assetsDone: 0, productionDone: 0, delivered: 0 },
-  );
-}
-
 function weightedProgress(project: Project) {
   const total = project.totalEpisodes;
-  const counts = effectiveCounts(project);
   return Math.round(
-    clampProgress(counts.scriptDone, total) * 0.15 +
-      clampProgress(counts.assetsDone, total) * 0.25 +
-      clampProgress(counts.productionDone, total) * 0.45 +
-      clampProgress(counts.delivered, total) * 0.15,
+    clampProgress(project.scriptDone, total) * 0.15 +
+      clampProgress(project.assetsDone, total) * 0.25 +
+      clampProgress(project.productionDone, total) * 0.45 +
+      clampProgress(project.delivered, total) * 0.15,
   );
 }
 
 function milestone(project: Project) {
-  const counts = effectiveCounts(project);
-  if (counts.delivered >= project.totalEpisodes) {
+  if (project.delivered >= project.totalEpisodes) {
     return "全部集数已经交付，项目顺利完成";
   }
-  if (counts.delivered === 0) {
-    return counts.productionDone > 0
-      ? `${counts.productionDone} 集已完成制作，等待首集交付`
+  if (project.delivered === 0) {
+    return project.productionDone > 0
+      ? `${project.productionDone} 集已完成制作，等待首集交付`
       : "首集交付尚未开始";
   }
 
@@ -92,25 +61,21 @@ function milestone(project: Project) {
   const nextPercent =
     targets.find(
       (target) =>
-        counts.delivered <
+        project.delivered <
         Math.max(1, Math.ceil((project.totalEpisodes * target) / 100)),
     ) ?? 100;
   const nextCount = Math.max(
     1,
     Math.ceil((project.totalEpisodes * nextPercent) / 100),
   );
-  const remaining = Math.max(0, nextCount - counts.delivered);
-  return `已交付 ${counts.delivered} 集，距离 ${nextPercent}% 节点还差 ${remaining} 集`;
+  const remaining = Math.max(0, nextCount - project.delivered);
+  return `已交付 ${project.delivered} 集，距离 ${nextPercent}% 节点还差 ${remaining} 集`;
 }
 
 function episodeState(project: Project, episode: number) {
   const explicitStage = project.episodeProgress?.[episode - 1];
   if (explicitStage) return explicitStage;
-  if (episode <= project.delivered) return "delivered";
-  if (episode <= project.productionDone) return "production";
-  if (episode <= project.assetsDone) return "assets";
-  if (episode <= project.scriptDone) return "script";
-  return "planned";
+  return "unmade";
 }
 
 function AnimatedNumber({ value }: { value: number }) {
@@ -201,16 +166,15 @@ export default function Dashboard() {
   if (!project) return <main className="loading-state">正在载入制作进度…</main>;
 
   const overall = weightedProgress(project);
-  const counts = effectiveCounts(project);
   const deliveryProgress = clampProgress(
-    counts.delivered,
+    project.delivered,
     project.totalEpisodes,
   );
   const stages: Array<{ name: string; value: number; key: StageKey }> = [
-    { name: "剧本", value: counts.scriptDone, key: "scriptDone" },
-    { name: "资产", value: counts.assetsDone, key: "assetsDone" },
-    { name: "制作", value: counts.productionDone, key: "productionDone" },
-    { name: "交付", value: counts.delivered, key: "delivered" },
+    { name: "剧本", value: project.scriptDone, key: "scriptDone" },
+    { name: "资产", value: project.assetsDone, key: "assetsDone" },
+    { name: "制作", value: project.productionDone, key: "productionDone" },
+    { name: "交付", value: project.delivered, key: "delivered" },
   ];
   const visualNumber = project.code.split("/").at(-1)?.trim() || "01";
 
@@ -323,13 +287,13 @@ export default function Dashboard() {
               const stateLabel =
                 state === "delivered"
                   ? "已交付"
-                  : state === "production"
+                  : state === "completed"
                     ? "制作完成"
-                    : state === "assets"
-                      ? "资产完成"
-                      : state === "script"
-                        ? "剧本完成"
-                        : "待开始";
+                    : state === "revision"
+                      ? "返修中"
+                      : state === "producing"
+                        ? "制作中"
+                        : "未制作";
               return (
                 <div
                   className={`episode-cell ${state}`}
@@ -345,10 +309,10 @@ export default function Dashboard() {
           </div>
           <div className="episode-legend">
             <span className="legend-delivered">已交付</span>
-            <span className="legend-production">制作完成</span>
-            <span className="legend-assets">资产完成</span>
-            <span className="legend-script">剧本完成</span>
-            <span className="legend-planned">待开始</span>
+            <span className="legend-completed">制作完成</span>
+            <span className="legend-revision">返修中</span>
+            <span className="legend-producing">制作中</span>
+            <span className="legend-unmade">未制作</span>
           </div>
         </section>
 
@@ -356,14 +320,14 @@ export default function Dashboard() {
           <div className="stat">
             <span className="stat-label">当前交付</span>
             <span className="stat-value">
-              已交付 {counts.delivered} 集 · 计划 {project.totalEpisodes} 集
+              已交付 {project.delivered} 集 · 计划 {project.totalEpisodes} 集
               <small>{deliveryProgress}%</small>
             </span>
           </div>
           <div className="stat">
             <span className="stat-label">等待交付</span>
             <span className="stat-value">
-              {Math.max(0, counts.productionDone - counts.delivered)} 集待交付
+              {Math.max(0, project.productionDone - project.delivered)} 集待交付
             </span>
           </div>
           <div className="stat">

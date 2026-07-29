@@ -42,10 +42,10 @@ const episodeSchemaSql = `CREATE TABLE IF NOT EXISTS episode_progress (
 )`;
 
 const episodeStages = new Set([
-  "planned",
-  "script",
-  "assets",
-  "production",
+  "unmade",
+  "producing",
+  "revision",
+  "completed",
   "delivered",
 ]);
 
@@ -194,15 +194,15 @@ function mapProject(row: Record<string, unknown>) {
   };
 }
 
-function defaultEpisodeStage(
-  project: ReturnType<typeof mapProject>,
-  episode: number,
-) {
-  if (episode <= Number(project.delivered)) return "delivered";
-  if (episode <= Number(project.productionDone)) return "production";
-  if (episode <= Number(project.assetsDone)) return "assets";
-  if (episode <= Number(project.scriptDone)) return "script";
-  return "planned";
+function defaultEpisodeStage() {
+  return "unmade";
+}
+
+function normalizeEpisodeStage(stage: string) {
+  if (episodeStages.has(stage)) return stage;
+  if (stage === "production") return "completed";
+  if (stage === "delivered") return "delivered";
+  return "unmade";
 }
 
 async function attachEpisodeProgress(
@@ -222,11 +222,12 @@ async function attachEpisodeProgress(
     }>();
   const overrides = new Map<string, Map<number, string>>();
   for (const row of rows.results) {
-    if (!episodeStages.has(row.stage)) continue;
     if (!overrides.has(row.project_id)) {
       overrides.set(row.project_id, new Map());
     }
-    overrides.get(row.project_id)?.set(Number(row.episode_number), row.stage);
+    overrides
+      .get(row.project_id)
+      ?.set(Number(row.episode_number), normalizeEpisodeStage(row.stage));
   }
 
   return projects.map((project) => {
@@ -238,7 +239,7 @@ async function attachEpisodeProgress(
         const episode = index + 1;
         return (
           projectOverrides?.get(episode) ??
-          defaultEpisodeStage(project, episode)
+          defaultEpisodeStage()
         );
       }),
       episodeOverrides: Array.from(projectOverrides?.keys() ?? []).sort(

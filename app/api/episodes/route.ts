@@ -1,10 +1,10 @@
 import { env } from "cloudflare:workers";
 
 type EpisodeStage =
-  | "planned"
-  | "script"
-  | "assets"
-  | "production"
+  | "unmade"
+  | "producing"
+  | "revision"
+  | "completed"
   | "delivered";
 
 type EpisodePayload = {
@@ -22,10 +22,10 @@ const schemaSql = `CREATE TABLE IF NOT EXISTS episode_progress (
 )`;
 
 const allowedStages = new Set<EpisodeStage>([
-  "planned",
-  "script",
-  "assets",
-  "production",
+  "unmade",
+  "producing",
+  "revision",
+  "completed",
   "delivered",
 ]);
 
