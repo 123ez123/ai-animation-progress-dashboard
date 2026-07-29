@@ -180,7 +180,7 @@ export default function Dashboard() {
         <div className="brand">
           <i className="brand-mark" aria-hidden="true" />
           <div>
-            <b>帧流制作台</b>
+            <b>AIGC制作进度台</b>
             <span>动画项目进度</span>
           </div>
         </div>

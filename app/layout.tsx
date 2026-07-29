@@ -21,20 +21,20 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = `${protocol}://${host}`;
 
   return {
-    title: "帧流制作台｜智能动画制作进度",
+    title: "AIGC制作进度台｜智能动画制作进度",
     description: "智能动画项目制作进度与交付状态可视化面板",
     icons: {
       icon: "/favicon.svg",
       shortcut: "/favicon.svg",
     },
     openGraph: {
-      title: "帧流制作台｜智能动画制作进度",
+      title: "AIGC制作进度台｜智能动画制作进度",
       description: "剧本、资产、制作、交付，一屏掌握多个项目进度。",
       images: [{ url: `${origin}/og.png`, width: 1536, height: 909 }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "帧流制作台｜智能动画制作进度",
+      title: "AIGC制作进度台｜智能动画制作进度",
       description: "剧本、资产、制作、交付，一屏掌握多个项目进度。",
       images: [`${origin}/og.png`],
     },
