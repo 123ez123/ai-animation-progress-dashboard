@@ -16,6 +16,7 @@ export type Project = {
   productionDone: number;
   delivered: number;
   accent: string;
+  coverImage: string;
   updatedAt: string;
   sortOrder: number;
 };
@@ -199,7 +200,14 @@ export default function Dashboard() {
               onClick={() => setSelectedId(item.id)}
               type="button"
             >
-              {item.name}
+              <span className="project-pill-head">
+                <b>{item.name}</b>
+                <em>{weightedProgress(item)}%</em>
+              </span>
+              <small>{displayStatus(item.status)}</small>
+              <i aria-hidden="true">
+                <span style={{ width: `${weightedProgress(item)}%` }} />
+              </i>
             </button>
           ))}
         </nav>
@@ -217,12 +225,23 @@ export default function Dashboard() {
             <p className="project-tagline">{project.tagline}</p>
 
             <div className="hero-lower">
-              <div className="project-visual" aria-hidden="true">
-                <span className="visual-label">三维动画项目</span>
-                <strong>{visualNumber}</strong>
-                <i className="visual-orbit orbit-one" />
-                <i className="visual-orbit orbit-two" />
-                <span className="visual-caption">第 {visualNumber} 号项目</span>
+              <div
+                className={`project-visual ${project.coverImage ? "has-cover" : ""}`}
+                aria-label={`${project.name}项目封面`}
+              >
+                {project.coverImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={project.coverImage} alt={`${project.name}项目封面`} />
+                ) : (
+                  <>
+                    <span className="visual-label">项目封面</span>
+                    <strong>{visualNumber}</strong>
+                    <i className="visual-orbit orbit-one" />
+                    <i className="visual-orbit orbit-two" />
+                    <span className="visual-caption">可在后台上传封面图片</span>
+                  </>
+                )}
+                <span className="cover-name">{project.name}</span>
               </div>
 
               <div className="hero-score">

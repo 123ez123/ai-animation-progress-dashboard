@@ -12,6 +12,7 @@ type ProjectPayload = {
   productionDone?: number;
   delivered?: number;
   accent?: string;
+  coverImage?: string;
   sortOrder?: number;
 };
 
@@ -27,6 +28,7 @@ const schemaSql = `CREATE TABLE IF NOT EXISTS projects (
   production_done INTEGER NOT NULL,
   delivered INTEGER NOT NULL,
   accent TEXT NOT NULL,
+  cover_image TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL,
   sort_order INTEGER NOT NULL
 )`;
@@ -85,6 +87,14 @@ function db() {
 async function ensureDatabase() {
   const binding = db();
   await binding.prepare(schemaSql).run();
+  const columns = await binding
+    .prepare("PRAGMA table_info(projects)")
+    .all<{ name: string }>();
+  if (!columns.results.some((column) => column.name === "cover_image")) {
+    await binding
+      .prepare("ALTER TABLE projects ADD COLUMN cover_image TEXT NOT NULL DEFAULT ''")
+      .run();
+  }
   const count = await binding
     .prepare("SELECT COUNT(*) AS total FROM projects")
     .first<{ total: number }>();
@@ -138,6 +148,12 @@ function normalize(payload: ProjectPayload) {
     accent: /^#[0-9a-fA-F]{6}$/.test(String(payload.accent))
       ? String(payload.accent)
       : "#d8ff5f",
+    coverImage:
+      /^data:image\/(?:jpeg|png|webp);base64,/.test(
+        String(payload.coverImage ?? ""),
+      ) && String(payload.coverImage).length <= 1_500_000
+        ? String(payload.coverImage)
+        : "",
     sortOrder: Math.round(Number(payload.sortOrder ?? 99)),
   };
 }
@@ -155,6 +171,7 @@ function mapProject(row: Record<string, unknown>) {
     productionDone: row.production_done,
     delivered: row.delivered,
     accent: row.accent,
+    coverImage: row.cover_image ?? "",
     updatedAt: row.updated_at,
     sortOrder: row.sort_order,
   };
@@ -196,8 +213,9 @@ export async function POST(request: Request) {
       .prepare(
         `INSERT INTO projects (
           id, name, code, tagline, status, total_episodes, script_done,
-          assets_done, production_done, delivered, accent, updated_at, sort_order
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          assets_done, production_done, delivered, accent, cover_image,
+          updated_at, sort_order
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         id,
@@ -211,6 +229,7 @@ export async function POST(request: Request) {
         payload.productionDone,
         payload.delivered,
         payload.accent,
+        payload.coverImage,
         now,
         payload.sortOrder,
       )
@@ -241,7 +260,7 @@ export async function PUT(request: Request) {
         `UPDATE projects SET
           name = ?, code = ?, tagline = ?, status = ?, total_episodes = ?,
           script_done = ?, assets_done = ?, production_done = ?, delivered = ?,
-          accent = ?, updated_at = ?, sort_order = ?
+          accent = ?, cover_image = ?, updated_at = ?, sort_order = ?
         WHERE id = ?`,
       )
       .bind(
@@ -255,6 +274,7 @@ export async function PUT(request: Request) {
         payload.productionDone,
         payload.delivered,
         payload.accent,
+        payload.coverImage,
         now,
         payload.sortOrder,
         raw.id,

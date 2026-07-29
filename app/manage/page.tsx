@@ -44,6 +44,7 @@ const emptyProject: Project = {
   productionDone: 0,
   delivered: 0,
   accent: "#d98276",
+  coverImage: "",
   updatedAt: new Date().toISOString(),
   sortOrder: 99,
 };
@@ -81,6 +82,44 @@ export default function ManagePage() {
   function update<K extends keyof Project>(key: K, value: Project[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
     setNote("");
+  }
+
+  async function chooseCover(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setNote("请选择图片文件");
+      return;
+    }
+
+    setNote("正在处理封面…");
+    try {
+      const source = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("图片读取失败"));
+        reader.readAsDataURL(file);
+      });
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const element = new Image();
+        element.onload = () => resolve(element);
+        element.onerror = () => reject(new Error("图片格式无法识别"));
+        element.src = source;
+      });
+      const maxWidth = 960;
+      const maxHeight = 540;
+      const scale = Math.min(1, maxWidth / image.width, maxHeight / image.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("图片处理失败");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const coverImage = canvas.toDataURL("image/jpeg", 0.82);
+      update("coverImage", coverImage);
+      setNote("封面已就绪，请点击底部保存");
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "图片处理失败");
+    }
   }
 
   async function persist(project: Project) {
@@ -210,6 +249,40 @@ export default function ManagePage() {
                 value={draft.tagline}
                 onChange={(event) => update("tagline", event.target.value)}
               />
+            </div>
+            <div className="field full">
+              <label htmlFor="cover">项目封面</label>
+              <div className="cover-editor">
+                <div className={`cover-preview ${draft.coverImage ? "has-image" : ""}`}>
+                  {draft.coverImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={draft.coverImage} alt="项目封面预览" />
+                  ) : (
+                    <span>尚未上传封面</span>
+                  )}
+                </div>
+                <div className="cover-controls">
+                  <label className="cover-upload" htmlFor="cover">
+                    选择封面图片
+                  </label>
+                  <input
+                    id="cover"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(event) => chooseCover(event.target.files?.[0])}
+                  />
+                  {draft.coverImage ? (
+                    <button
+                      type="button"
+                      className="cover-remove"
+                      onClick={() => update("coverImage", "")}
+                    >
+                      移除封面
+                    </button>
+                  ) : null}
+                  <p>建议使用 16:9 横图，图片会自动压缩，不影响原文件。</p>
+                </div>
+              </div>
             </div>
             <div className="field">
               <label htmlFor="status">当前状态</label>

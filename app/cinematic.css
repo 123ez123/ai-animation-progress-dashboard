@@ -99,11 +99,58 @@ body {
 }
 
 .project-pill {
+  min-width: 174px;
+  display: grid;
+  gap: 6px;
   border: 1px solid rgba(234,216,197,.13);
+  border-radius: 14px;
+  padding: 10px 12px;
   background: rgba(255,255,255,.045);
   color: #bcb1bd;
   font-size: 13px;
+  text-align: left;
   box-shadow: 0 8px 20px rgba(0,0,0,.1);
+}
+
+.project-pill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.project-pill-head b {
+  overflow: hidden;
+  color: #ddd3d8;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-pill-head em {
+  color: #c9a57c;
+  font: 600 12px var(--font-geist-mono), monospace;
+  font-style: normal;
+}
+
+.project-pill small {
+  color: #968c99;
+  font-size: 11px;
+}
+
+.project-pill > i {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255,255,255,.08);
+}
+
+.project-pill > i span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent) 75%, #d9b27f);
 }
 
 .project-pill:hover {
@@ -118,6 +165,23 @@ body {
   box-shadow:
     0 10px 24px rgba(0,0,0,.18),
     inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+.project-pill.active .project-pill-head b,
+.project-pill.active small {
+  color: #2b222a;
+}
+
+.project-pill.active .project-pill-head em {
+  color: #6f4c3d;
+}
+
+.project-pill.active > i {
+  background: rgba(45,34,41,.16);
+}
+
+.project-pill.active > i span {
+  background: #49333a;
 }
 
 .eyebrow {
@@ -166,6 +230,41 @@ body {
   opacity: .34;
   background: radial-gradient(circle, rgba(245,224,200,.65) 0 1px, transparent 1.5px);
   background-size: 29px 29px;
+}
+
+.project-visual.has-cover::before {
+  z-index: 1;
+  opacity: 1;
+  background: linear-gradient(to top, rgba(16,13,20,.72), transparent 58%);
+  mask-image: none;
+}
+
+.project-visual img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+
+.cover-name {
+  display: none;
+}
+
+.project-visual.has-cover .cover-name {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  overflow: hidden;
+  color: #f4ece4;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  text-shadow: 0 3px 12px rgba(0,0,0,.5);
+  white-space: nowrap;
 }
 
 .project-visual strong {
@@ -561,6 +660,74 @@ body {
   border-radius: 50%;
   background: var(--swatch);
   box-shadow: 0 4px 10px color-mix(in srgb, var(--swatch) 30%, transparent);
+}
+
+.cover-editor {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  gap: 22px;
+  align-items: center;
+}
+
+.cover-preview {
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed rgba(235,216,196,.2);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 72% 18%, rgba(211,169,112,.12), transparent 38%),
+    rgba(255,255,255,.035);
+  color: #9e94a0;
+  font-size: 13px;
+}
+
+.cover-preview.has-image {
+  border-style: solid;
+}
+
+.cover-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cover-controls input {
+  display: none;
+}
+
+.cover-upload,
+.cover-remove {
+  border: 1px solid rgba(235,216,196,.15);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cover-upload {
+  color: #281f2a !important;
+  background: linear-gradient(145deg, #dfbd91, #bc8e68);
+}
+
+.cover-remove {
+  background: rgba(255,255,255,.045);
+  color: #bd8885;
+}
+
+.cover-controls p {
+  width: 100%;
+  margin: 3px 0 0;
+  color: #9e94a0;
+  font-size: 12px;
 }
 
 .editor-actions {
@@ -1026,5 +1193,9 @@ body {
 
   .color-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cover-editor {
+    grid-template-columns: 1fr;
   }
 }
