@@ -82,11 +82,13 @@ body {
 }
 
 .brand span {
-  color: #8f8698;
+  color: #b8aeb9;
+  font-size: 12px;
 }
 
 .live-indicator {
-  color: #b6abb5;
+  color: #d0c4cb;
+  font-size: 12px;
   background: rgba(255,255,255,.055);
   box-shadow: inset 0 0 0 1px rgba(238,220,201,.09);
 }
@@ -99,7 +101,8 @@ body {
 .project-pill {
   border: 1px solid rgba(234,216,197,.13);
   background: rgba(255,255,255,.045);
-  color: #9e94a4;
+  color: #bcb1bd;
+  font-size: 13px;
   box-shadow: 0 8px 20px rgba(0,0,0,.1);
 }
 
@@ -119,6 +122,7 @@ body {
 
 .eyebrow {
   color: #d4ad78;
+  font-size: 12px;
 }
 
 .eyebrow::before {
@@ -128,7 +132,8 @@ body {
 }
 
 .project-code {
-  color: #756c7d;
+  color: #a9a0ad;
+  font-size: 12px;
 }
 
 .project-title {
@@ -138,7 +143,9 @@ body {
 }
 
 .project-tagline {
-  color: #a9a0ad;
+  color: #c2b8c1;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.75;
 }
 
 .project-visual {
@@ -169,10 +176,12 @@ body {
 .visual-label {
   color: #efe0cf;
   background: rgba(24,18,30,.22);
+  font-size: 11px;
 }
 
 .visual-caption {
   color: rgba(239,221,202,.62);
+  font-size: 11px;
 }
 
 .visual-orbit {
@@ -196,10 +205,12 @@ body {
 
 .score-meta strong {
   color: #e9ded3;
+  font-size: 14px;
 }
 
 .score-meta span {
-  color: #817887;
+  color: #aaa0ac;
+  font-size: 13px;
 }
 
 .stages {
@@ -218,14 +229,17 @@ body {
 
 .stage-index {
   color: #b78c6d;
+  font-size: 12px;
 }
 
 .stage-name {
   color: #e8ded6;
+  font-size: clamp(19px, 1.7vw, 22px);
 }
 
 .stage-count {
-  color: #918795;
+  color: #afa4af;
+  font-size: 14px;
 }
 
 .stage-count b {
@@ -258,6 +272,7 @@ body {
 
 .section-kicker {
   color: #c49870;
+  font-size: 11px;
 }
 
 .episode-header h2 {
@@ -267,6 +282,7 @@ body {
 .episode-header p {
   color: #b3a8b1;
   background: rgba(255,255,255,.055);
+  font-size: 14px;
 }
 
 .episode-cell {
@@ -313,7 +329,8 @@ body {
 }
 
 .episode-legend {
-  color: #807786;
+  color: #aaa0ac;
+  font-size: 11px;
 }
 
 .bottom-strip {
@@ -335,7 +352,8 @@ body {
 }
 
 .stat-label {
-  color: #8e8492;
+  color: #aaa0ac;
+  font-size: 12px;
 }
 
 .stat-value,
@@ -348,7 +366,8 @@ body {
 }
 
 .footer {
-  color: #6f6877;
+  color: #968c99;
+  font-size: 11px;
 }
 
 .manage-link {
@@ -381,6 +400,7 @@ body {
 
 .manage-kicker {
   color: #b79570;
+  font-size: 12px;
 }
 
 .manage-header h1 {
@@ -422,10 +442,19 @@ body {
   background: rgba(255,255,255,.045);
 }
 
+.editor-tip {
+  font-size: 13px;
+}
+
 .editor-tip span,
 .field label,
 .number-card label {
   color: #c7a47e;
+}
+
+.field label,
+.number-card label {
+  font-size: 12px;
 }
 
 .field input,
@@ -466,7 +495,53 @@ body {
 
 .number-total,
 .save-note {
-  color: #8f8592;
+  color: #aaa0ac;
+  font-size: 12px;
+}
+
+.color-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.color-option {
+  min-width: 0;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(235,216,196,.13);
+  border-radius: 12px;
+  padding: 0 11px;
+  background: rgba(255,255,255,.035);
+  color: #c4b9c1;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.color-option:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--swatch) 60%, #ead7c1);
+  background: color-mix(in srgb, var(--swatch) 13%, rgba(255,255,255,.04));
+}
+
+.color-option.active {
+  color: #f2e8df;
+  border-color: color-mix(in srgb, var(--swatch) 72%, #f0dfcb);
+  background: color-mix(in srgb, var(--swatch) 21%, rgba(255,255,255,.05));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--swatch) 16%, transparent);
+}
+
+.color-option i {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  border: 2px solid rgba(255,255,255,.34);
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--swatch) 30%, transparent);
 }
 
 .editor-actions {
@@ -510,8 +585,8 @@ body {
 
 .schedule-header p {
   margin: 12px 0 0;
-  color: #8f8593;
-  font-size: 12px;
+  color: #aea3ae;
+  font-size: 14px;
 }
 
 .calendar-actions {
@@ -557,8 +632,8 @@ body {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   padding: 0 8px 10px;
-  color: #827987;
-  font-size: 10px;
+  color: #aaa0ab;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -616,7 +691,7 @@ body {
 }
 
 .day-number {
-  font: 600 11px var(--font-geist-mono), monospace;
+  font: 600 13px var(--font-geist-mono), monospace;
 }
 
 .day-events {
@@ -628,7 +703,7 @@ body {
 .calendar-event {
   width: 100%;
   min-width: 0;
-  height: 25px;
+  height: 29px;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -637,8 +712,8 @@ body {
   padding: 0 6px;
   overflow: hidden;
   background: color-mix(in srgb, var(--event-color) 14%, rgba(255,255,255,.03));
-  color: #c9bec4;
-  font-size: 9px;
+  color: #ddd2d7;
+  font-size: 11px;
   text-align: left;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -660,8 +735,8 @@ body {
 
 .calendar-event small {
   flex: 0 0 auto;
-  color: #877d89;
-  font: 8px var(--font-geist-mono), monospace;
+  color: #aaa0aa;
+  font: 9px var(--font-geist-mono), monospace;
 }
 
 .calendar-event.completed {
@@ -671,8 +746,8 @@ body {
 
 .more-events {
   padding-left: 7px;
-  color: #7b7280;
-  font-size: 8px;
+  color: #9f95a1;
+  font-size: 10px;
 }
 
 .calendar-legend {
@@ -681,8 +756,8 @@ body {
   align-items: center;
   gap: 16px;
   margin-top: 18px;
-  color: #817886;
-  font-size: 9px;
+  color: #a99faa;
+  font-size: 11px;
 }
 
 .calendar-legend span {
@@ -699,7 +774,7 @@ body {
 
 .calendar-legend em {
   margin-left: auto;
-  color: #6e6674;
+  color: #968d99;
   font-style: normal;
 }
 
@@ -741,7 +816,7 @@ body {
 
 .schedule-modal-header span {
   color: #ba916c;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .12em;
 }
 
@@ -786,7 +861,7 @@ body {
 
 .schedule-field span {
   color: #a98c72;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .schedule-field input,
@@ -799,6 +874,7 @@ body {
   padding: 11px 13px;
   background: rgba(255,255,255,.045);
   color: #eee3da;
+  font-size: 14px;
 }
 
 .schedule-field input:focus,
@@ -848,7 +924,7 @@ body {
   margin-left: auto;
   margin-right: 15px;
   color: #a99faa;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 @keyframes modal-fade {
@@ -899,6 +975,10 @@ body {
   .calendar-legend {
     min-width: 720px;
   }
+
+  .color-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 560px) {
@@ -923,5 +1003,9 @@ body {
     order: 3;
     width: 100%;
     margin: 0;
+  }
+
+  .color-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

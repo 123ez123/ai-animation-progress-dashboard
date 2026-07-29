@@ -15,6 +15,14 @@ const colors = [
   { label: "琥珀金", value: "#d2a45f" },
   { label: "月影蓝", value: "#718aa6" },
   { label: "雾松绿", value: "#749489" },
+  { label: "绛紫", value: "#8f708d" },
+  { label: "酒红", value: "#9b5e68" },
+  { label: "夜樱", value: "#b77a91" },
+  { label: "海湾青", value: "#5f8f92" },
+  { label: "赤陶", value: "#b8785c" },
+  { label: "银灰蓝", value: "#8594a6" },
+  { label: "森林墨绿", value: "#5f776b" },
+  { label: "暖砂", value: "#bd9670" },
 ];
 
 const progressFields: Array<{ key: ProgressKey; label: string }> = [
@@ -224,18 +232,23 @@ export default function ManagePage() {
               />
             </div>
             <div className="field full">
-              <label htmlFor="accent">项目主题色</label>
-              <select
-                id="accent"
-                value={draft.accent}
-                onChange={(event) => update("accent", event.target.value)}
-              >
+              <label>项目主题色</label>
+              <div className="color-options" role="radiogroup" aria-label="项目主题色">
                 {colors.map((color) => (
-                  <option value={color.value} key={color.value}>
-                    {color.label}
-                  </option>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={draft.accent === color.value}
+                    className={`color-option ${draft.accent === color.value ? "active" : ""}`}
+                    key={color.value}
+                    onClick={() => update("accent", color.value)}
+                    style={{ "--swatch": color.value } as React.CSSProperties}
+                  >
+                    <i aria-hidden="true" />
+                    <span>{color.label}</span>
+                  </button>
                 ))}
-              </select>
+              </div>
             </div>
 
             <div className="progress-editor">
