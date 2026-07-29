@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import ScheduleCalendar from "./ScheduleCalendar";
 
 export type Project = {
   id: string;
@@ -323,6 +324,8 @@ export default function Dashboard() {
             <span className="stat-value">{formatUpdatedAt(project.updatedAt)}</span>
           </div>
         </section>
+
+        <ScheduleCalendar projects={projects} />
 
         <footer className="footer">
           <span>数据每 3 秒自动同步</span>

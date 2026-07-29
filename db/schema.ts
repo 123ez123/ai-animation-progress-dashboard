@@ -15,3 +15,16 @@ export const projects = sqliteTable("projects", {
   updatedAt: text("updated_at").notNull(),
   sortOrder: integer("sort_order").notNull(),
 });
+
+export const scheduleEvents = sqliteTable("schedule_events", {
+  id: text("id").primaryKey(),
+  projectId: text("project_id"),
+  title: text("title").notNull(),
+  notes: text("notes").notNull().default(""),
+  startAt: text("start_at").notNull(),
+  reminderAt: text("reminder_at"),
+  status: text("status").notNull().default("待开始"),
+  notifiedAt: text("notified_at"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

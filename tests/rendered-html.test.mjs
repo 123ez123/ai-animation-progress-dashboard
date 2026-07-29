@@ -19,7 +19,7 @@ test("starter preview has been fully removed", async () => {
   ]);
 
   assert.match(page, /<Dashboard \/>/);
-  assert.match(layout, /FRAMEFLOW/);
+  assert.match(layout, /帧流制作台/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   await assert.rejects(access(new URL("../app/_sites-preview", templateRoot)));
 });
