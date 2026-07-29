@@ -25,6 +25,40 @@ body {
     linear-gradient(145deg, #171521 0%, #211b2c 48%, #18232d 100%);
 }
 
+.project-backdrop {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: backdrop-in 1s ease-out both;
+}
+
+.project-backdrop img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  opacity: .17;
+  filter: blur(3px) saturate(.72) contrast(.92);
+  transform: scale(1.025);
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0,0,0,.95) 0%,
+    rgba(0,0,0,.72) 48%,
+    rgba(0,0,0,.34) 100%
+  );
+}
+
+.project-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(211,169,112,.12), transparent 34rem),
+    linear-gradient(to bottom, rgba(20,17,27,.34), rgba(23,21,33,.76));
+}
+
 .dashboard-shell::before {
   opacity: .3;
   background-image:
@@ -1074,6 +1108,11 @@ body {
   0% { opacity: 0; transform: translateX(0) skewX(-16deg); }
   25% { opacity: .5; }
   100% { opacity: 0; transform: translateX(calc(100vw + 320px)) skewX(-16deg); }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 900px) {

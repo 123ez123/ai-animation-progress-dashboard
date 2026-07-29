@@ -176,6 +176,16 @@ export default function Dashboard() {
       className="dashboard-shell"
       style={{ "--accent": project.accent } as React.CSSProperties}
     >
+      {project.coverImage ? (
+        <div
+          className="project-backdrop"
+          key={`backdrop-${project.id}-${project.updatedAt}`}
+          aria-hidden="true"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={project.coverImage} alt="" />
+        </div>
+      ) : null}
       <i className="update-scan" key={project.updatedAt} aria-hidden="true" />
       <header className="topbar">
         <div className="brand">
