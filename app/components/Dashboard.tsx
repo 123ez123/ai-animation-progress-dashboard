@@ -100,6 +100,16 @@ function formatUpdatedAt(value: string) {
   }).format(date);
 }
 
+function displayStatus(status: string) {
+  const labels: Record<string, string> = {
+    "IN PRODUCTION": "制作进行中",
+    "ASSET BUILD": "资产制作中",
+    "SCRIPT DEVELOPMENT": "剧本开发中",
+    "PRE-PRODUCTION": "前期筹备",
+  };
+  return labels[status] ?? status;
+}
+
 export default function Dashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -169,13 +179,13 @@ export default function Dashboard() {
         <div className="brand">
           <i className="brand-mark" aria-hidden="true" />
           <div>
-            <b>FRAMEFLOW</b>
-            <span>ANIMATION STUDIO</span>
+            <b>帧流制作台</b>
+            <span>动画项目进度</span>
           </div>
         </div>
         <div className="live-indicator">
           <i className="live-dot" />
-          NOW CREATING
+          实时更新
         </div>
       </header>
 
@@ -199,19 +209,19 @@ export default function Dashboard() {
         >
           <div>
             <div className="eyebrow">
-              {project.status}
-              <span className="project-code">{project.code}</span>
+              {displayStatus(project.status)}
+              <span className="project-code">项目编号 {visualNumber}</span>
             </div>
             <h1 className="project-title">{project.name}</h1>
             <p className="project-tagline">{project.tagline}</p>
 
             <div className="hero-lower">
               <div className="project-visual" aria-hidden="true">
-                <span className="visual-label">3D ANIMATION ORIGINAL</span>
+                <span className="visual-label">三维动画项目</span>
                 <strong>{visualNumber}</strong>
                 <i className="visual-orbit orbit-one" />
                 <i className="visual-orbit orbit-two" />
-                <span className="visual-caption">{project.code}</span>
+                <span className="visual-caption">第 {visualNumber} 号项目</span>
               </div>
 
               <div className="hero-score">
@@ -219,7 +229,7 @@ export default function Dashboard() {
                   <AnimatedNumber value={overall} />
                 </div>
                 <div className="score-meta">
-                  <strong>% PRODUCTION</strong>
+                  <strong>制作总进度</strong>
                   <span>四阶段加权制作进度</span>
                 </div>
               </div>
@@ -253,7 +263,7 @@ export default function Dashboard() {
         <section className="episode-section">
           <div className="episode-header">
             <div>
-              <span className="section-kicker">EPISODE PIPELINE</span>
+              <span className="section-kicker">分集制作状态</span>
               <h2>集数生产矩阵</h2>
             </div>
             <p>{milestone(project)}</p>
@@ -279,7 +289,7 @@ export default function Dashboard() {
                             : "待开始"
                   }`}
                 >
-                  <span>EP</span>
+                  <span>第</span>
                   <b>{String(episode).padStart(2, "0")}</b>
                 </div>
               );
@@ -296,26 +306,26 @@ export default function Dashboard() {
 
         <section className="bottom-strip">
           <div className="stat">
-            <span className="stat-label">CURRENT DELIVERY</span>
+            <span className="stat-label">当前交付</span>
             <span className="stat-value">
               已交付 {project.delivered} 集 · 计划 {project.totalEpisodes} 集
               <small>{deliveryProgress}%</small>
             </span>
           </div>
           <div className="stat">
-            <span className="stat-label">READY TO DELIVER</span>
+            <span className="stat-label">等待交付</span>
             <span className="stat-value">
               {Math.max(0, project.productionDone - project.delivered)} 集待交付
             </span>
           </div>
           <div className="stat">
-            <span className="stat-label">LAST UPDATE</span>
+            <span className="stat-label">最近更新</span>
             <span className="stat-value">{formatUpdatedAt(project.updatedAt)}</span>
           </div>
         </section>
 
         <footer className="footer">
-          <span>DATA REFRESHES EVERY 3 SECONDS</span>
+          <span>数据每 3 秒自动同步</span>
           <Link href="/manage" className="manage-link">
             更新数据 →
           </Link>

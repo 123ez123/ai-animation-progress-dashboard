@@ -11,10 +11,10 @@ type ProgressKey =
   | "delivered";
 
 const colors = [
-  { label: "樱花粉", value: "#ff8fbd" },
-  { label: "晴空蓝", value: "#79b9ff" },
-  { label: "蜜桃橙", value: "#ff9b72" },
-  { label: "梦境紫", value: "#a38aff" },
+  { label: "暮光珊瑚", value: "#d98276" },
+  { label: "琥珀金", value: "#d2a45f" },
+  { label: "月影蓝", value: "#718aa6" },
+  { label: "雾松绿", value: "#749489" },
 ];
 
 const progressFields: Array<{ key: ProgressKey; label: string }> = [
@@ -27,15 +27,15 @@ const progressFields: Array<{ key: ProgressKey; label: string }> = [
 const emptyProject: Project = {
   id: "",
   name: "未命名项目",
-  code: "PROJECT / NEW",
+  code: "项目 / 新建",
   tagline: "填写一句项目状态说明。",
-  status: "PRE-PRODUCTION",
+  status: "前期筹备",
   totalEpisodes: 12,
   scriptDone: 0,
   assetsDone: 0,
   productionDone: 0,
   delivered: 0,
-  accent: "#ff8fbd",
+  accent: "#d98276",
   updatedAt: new Date().toISOString(),
   sortOrder: 99,
 };
@@ -141,7 +141,7 @@ export default function ManagePage() {
       <div className="manage-wrap">
         <header className="manage-header">
           <div>
-            <span className="manage-kicker">FRAMEFLOW / CONTROL ROOM</span>
+            <span className="manage-kicker">动画项目 · 数据管理</span>
             <h1>项目数据管理</h1>
           </div>
           <Link href="/" className="back-link">
@@ -175,7 +175,7 @@ export default function ManagePage() {
 
         <section className="editor">
           <div className="editor-tip">
-            <span>QUICK UPDATE</span>
+            <span>快捷更新</span>
             点击数字两侧的 − / ＋ 会立即保存，文字内容修改后请点击底部保存。
           </div>
           <div className="form-grid">
