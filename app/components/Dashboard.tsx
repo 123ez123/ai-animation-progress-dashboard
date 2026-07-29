@@ -308,11 +308,11 @@ export default function Dashboard() {
             })}
           </div>
           <div className="episode-legend">
-            <span className="legend-delivered">已交付</span>
-            <span className="legend-completed">制作完成</span>
-            <span className="legend-revision">返修中</span>
-            <span className="legend-producing">制作中</span>
             <span className="legend-unmade">未制作</span>
+            <span className="legend-producing">制作中</span>
+            <span className="legend-revision">返修中</span>
+            <span className="legend-completed">制作完成</span>
+            <span className="legend-delivered">已交付</span>
           </div>
         </section>
 
