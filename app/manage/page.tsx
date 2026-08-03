@@ -13,6 +13,8 @@ type ProgressKey =
   | "productionDone"
   | "delivered";
 
+type ReorderDirection = "up" | "down" | "top" | "bottom";
+
 const colors = [
   { label: "暮光珊瑚", value: "#d98276" },
   { label: "琥珀金", value: "#d2a45f" },
@@ -54,6 +56,17 @@ function stageLabel(stage: EpisodeStage) {
   return episodeStages.find((item) => item.value === stage)?.label ?? "未制作";
 }
 
+function assigneeInitials(name: string) {
+  return Array.from(name.trim()).slice(0, 2).join("");
+}
+
+function assigneeHue(name: string) {
+  return Array.from(name).reduce(
+    (total, character) => total + (character.codePointAt(0) ?? 0),
+    0,
+  ) % 360;
+}
+
 const emptyProject: Project = {
   id: "",
   name: "未命名项目",
@@ -77,7 +90,9 @@ export default function ManagePage() {
   const [draft, setDraft] = useState<Project>(emptyProject);
   const [saving, setSaving] = useState(false);
   const [savingEpisode, setSavingEpisode] = useState(false);
+  const [sorting, setSorting] = useState(false);
   const [selectedEpisode, setSelectedEpisode] = useState(1);
+  const [assigneeInput, setAssigneeInput] = useState("");
   const [note, setNote] = useState("");
 
   async function refresh(preferredId?: string) {
@@ -88,19 +103,43 @@ export default function ManagePage() {
       preferredId && data.projects.some((item) => item.id === preferredId)
         ? preferredId
         : (data.projects[0]?.id ?? "");
+    const nextProject = data.projects.find((item) => item.id === nextId);
     setSelectedId(nextId);
-    setDraft(data.projects.find((item) => item.id === nextId) ?? emptyProject);
+    setDraft(nextProject ?? emptyProject);
+    setAssigneeInput(
+      nextProject?.episodeAssignees?.[selectedEpisode - 1]?.trim() ?? "",
+    );
+    if (nextId) {
+      window.history.replaceState(
+        null,
+        "",
+        `/manage?project=${encodeURIComponent(nextId)}`,
+      );
+    }
   }
 
   useEffect(() => {
-    const initialLoad = window.setTimeout(() => refresh(), 0);
+    const requestedId = new URLSearchParams(window.location.search).get(
+      "project",
+    );
+    const initialLoad = window.setTimeout(
+      () => refresh(requestedId ?? undefined),
+      0,
+    );
     return () => window.clearTimeout(initialLoad);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function selectProject(project: Project) {
     setSelectedId(project.id);
     setDraft(project);
     setSelectedEpisode(1);
+    setAssigneeInput(project.episodeAssignees?.[0]?.trim() ?? "");
+    window.history.replaceState(
+      null,
+      "",
+      `/manage?project=${encodeURIComponent(project.id)}`,
+    );
     setNote("");
   }
 
@@ -226,6 +265,57 @@ export default function ManagePage() {
     setSavingEpisode(false);
   }
 
+  async function saveEpisodeAssignee() {
+    if (!draft.id) {
+      setNote("新项目请先保存，再设置负责人");
+      return;
+    }
+    setSavingEpisode(true);
+    setNote(`正在保存第 ${selectedEpisode} 集负责人…`);
+    try {
+      const response = await fetch("/api/episodes", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          projectId: draft.id,
+          episodeNumber: selectedEpisode,
+          assignee: assigneeInput.trim(),
+        }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "负责人保存失败");
+      await refresh(draft.id);
+      setNote(
+        assigneeInput.trim()
+          ? `第 ${selectedEpisode} 集负责人已设为“${assigneeInput.trim()}”`
+          : `第 ${selectedEpisode} 集负责人已清除`,
+      );
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "负责人保存失败");
+    }
+    setSavingEpisode(false);
+  }
+
+  async function reorderProject(direction: ReorderDirection) {
+    if (!draft.id) return;
+    setSorting(true);
+    setNote("正在调整项目顺序…");
+    try {
+      const response = await fetch("/api/projects/reorder", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ projectId: draft.id, direction }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "项目排序失败");
+      await refresh(draft.id);
+      setNote(`“${draft.name}”的显示顺序已更新`);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "项目排序失败");
+    }
+    setSorting(false);
+  }
+
   async function resetEpisodeStage() {
     if (!draft.id) return;
     setSavingEpisode(true);
@@ -257,6 +347,18 @@ export default function ManagePage() {
     setNote("项目已删除");
   }
 
+  const selectedProjectIndex = projects.findIndex(
+    (project) => project.id === draft.id,
+  );
+  const knownAssignees = Array.from(
+    new Set(
+      projects
+        .flatMap((project) => project.episodeAssignees ?? [])
+        .map((name) => name.trim())
+        .filter(Boolean),
+    ),
+  ).sort((a, b) => a.localeCompare(b, "zh-CN"));
+
   return (
     <main className="manage-shell">
       <div className="manage-wrap">
@@ -265,7 +367,10 @@ export default function ManagePage() {
             <span className="manage-kicker">动画项目 · 数据管理</span>
             <h1>项目数据管理</h1>
           </div>
-          <Link href="/" className="back-link">
+          <Link
+            href={selectedId ? `/?project=${encodeURIComponent(selectedId)}` : "/"}
+            className="back-link"
+          >
             查看进度面板 ↗
           </Link>
         </header>
@@ -295,9 +400,54 @@ export default function ManagePage() {
           </button>
         </nav>
 
+        <div className="project-order-bar">
+          <div>
+            <span>项目排序</span>
+            <b>{draft.id ? draft.name : "请先选择项目"}</b>
+          </div>
+          <div className="project-order-actions">
+            <button
+              type="button"
+              disabled={sorting || selectedProjectIndex <= 0}
+              onClick={() => reorderProject("top")}
+            >
+              置顶
+            </button>
+            <button
+              type="button"
+              disabled={sorting || selectedProjectIndex <= 0}
+              onClick={() => reorderProject("up")}
+            >
+              前移
+            </button>
+            <button
+              type="button"
+              disabled={
+                sorting ||
+                selectedProjectIndex < 0 ||
+                selectedProjectIndex >= projects.length - 1
+              }
+              onClick={() => reorderProject("down")}
+            >
+              后移
+            </button>
+            <button
+              type="button"
+              disabled={
+                sorting ||
+                selectedProjectIndex < 0 ||
+                selectedProjectIndex >= projects.length - 1
+              }
+              onClick={() => reorderProject("bottom")}
+            >
+              置底
+            </button>
+          </div>
+        </div>
+
         <section className="editor">
           <div className="editor-tip">
-            <span>快捷更新</span>
+            <span>正在编辑：{draft.name}</span>
             点击数字两侧的 − / ＋ 会立即保存，文字内容修改后请点击底部保存。
           </div>
           <div className="form-grid">
@@ -461,6 +611,8 @@ export default function ManagePage() {
                   const stage =
                     draft.episodeProgress?.[index] ??
                     defaultEpisodeStage();
+                  const assignee =
+                    draft.episodeAssignees?.[index]?.trim() ?? "";
                   return (
                     <button
                       type="button"
@@ -469,19 +621,37 @@ export default function ManagePage() {
                         draft.episodeOverrides?.includes(episode)
                           ? "overridden"
                           : ""
-                      } ${
+                      } ${assignee ? "has-assignee" : ""} ${
                         selectedEpisode === episode ? "selected" : ""
                       }`}
                       title={
-                        draft.episodeOverrides?.includes(episode)
-                          ? "该集已单独设置状态"
-                          : "该集为默认“未制作”"
+                        `${
+                          draft.episodeOverrides?.includes(episode)
+                            ? "该集已单独设置状态"
+                            : "该集为默认“未制作”"
+                        }${assignee ? ` · 负责人：${assignee}` : ""}`
                       }
                       aria-pressed={selectedEpisode === episode}
-                      onClick={() => setSelectedEpisode(episode)}
+                      onClick={() => {
+                        setSelectedEpisode(episode);
+                        setAssigneeInput(assignee);
+                      }}
                     >
                       <b>第 {String(episode).padStart(2, "0")} 集</b>
                       <span>{stageLabel(stage)}</span>
+                      {assignee ? (
+                        <i
+                          className="episode-assignee"
+                          aria-label={`负责人：${assignee}`}
+                          style={
+                            {
+                              "--assignee-hue": assigneeHue(assignee),
+                            } as React.CSSProperties
+                          }
+                        >
+                          {assigneeInitials(assignee)}
+                        </i>
+                      ) : null}
                     </button>
                   );
                 })}
@@ -521,6 +691,32 @@ export default function ManagePage() {
                 >
                   恢复默认未制作
                 </button>
+                <div className="episode-assignee-control">
+                  <label htmlFor="episode-assignee">负责人</label>
+                  <input
+                    id="episode-assignee"
+                    list="known-assignees"
+                    maxLength={20}
+                    placeholder="输入姓名"
+                    value={assigneeInput}
+                    onChange={(event) => setAssigneeInput(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") saveEpisodeAssignee();
+                    }}
+                  />
+                  <datalist id="known-assignees">
+                    {knownAssignees.map((name) => (
+                      <option value={name} key={name} />
+                    ))}
+                  </datalist>
+                  <button
+                    type="button"
+                    disabled={savingEpisode || !draft.id}
+                    onClick={saveEpisodeAssignee}
+                  >
+                    保存负责人
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -541,7 +737,7 @@ export default function ManagePage() {
               disabled={saving || !draft.name.trim()}
               onClick={save}
             >
-              {saving ? "保存中…" : "保存全部修改"}
+              {saving ? "保存中…" : `保存“${draft.name}”修改`}
             </button>
           </div>
         </section>

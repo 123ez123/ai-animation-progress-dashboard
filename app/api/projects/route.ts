@@ -37,6 +37,7 @@ const episodeSchemaSql = `CREATE TABLE IF NOT EXISTS episode_progress (
   project_id TEXT NOT NULL,
   episode_number INTEGER NOT NULL,
   stage TEXT NOT NULL,
+  assignee TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL,
   PRIMARY KEY (project_id, episode_number)
 )`;
@@ -110,6 +111,16 @@ async function ensureDatabase() {
   if (!columns.results.some((column) => column.name === "cover_image")) {
     await binding
       .prepare("ALTER TABLE projects ADD COLUMN cover_image TEXT NOT NULL DEFAULT ''")
+      .run();
+  }
+  const episodeColumns = await binding
+    .prepare("PRAGMA table_info(episode_progress)")
+    .all<{ name: string }>();
+  if (!episodeColumns.results.some((column) => column.name === "assignee")) {
+    await binding
+      .prepare(
+        "ALTER TABLE episode_progress ADD COLUMN assignee TEXT NOT NULL DEFAULT ''",
+      )
       .run();
   }
   const count = await binding
@@ -211,7 +222,7 @@ async function attachEpisodeProgress(
   if (projects.length === 0) return projects;
   const rows = await db()
     .prepare(
-      `SELECT project_id, episode_number, stage
+      `SELECT project_id, episode_number, stage, assignee
        FROM episode_progress
        ORDER BY project_id, episode_number`,
     )
@@ -219,8 +230,10 @@ async function attachEpisodeProgress(
       project_id: string;
       episode_number: number;
       stage: string;
+      assignee: string;
     }>();
   const overrides = new Map<string, Map<number, string>>();
+  const assignees = new Map<string, Map<number, string>>();
   for (const row of rows.results) {
     if (!overrides.has(row.project_id)) {
       overrides.set(row.project_id, new Map());
@@ -228,10 +241,17 @@ async function attachEpisodeProgress(
     overrides
       .get(row.project_id)
       ?.set(Number(row.episode_number), normalizeEpisodeStage(row.stage));
+    if (!assignees.has(row.project_id)) {
+      assignees.set(row.project_id, new Map());
+    }
+    assignees
+      .get(row.project_id)
+      ?.set(Number(row.episode_number), String(row.assignee ?? ""));
   }
 
   return projects.map((project) => {
     const projectOverrides = overrides.get(String(project.id));
+    const projectAssignees = assignees.get(String(project.id));
     const total = Number(project.totalEpisodes);
     return {
       ...project,
@@ -244,6 +264,9 @@ async function attachEpisodeProgress(
       }),
       episodeOverrides: Array.from(projectOverrides?.keys() ?? []).sort(
         (a, b) => a - b,
+      ),
+      episodeAssignees: Array.from({ length: total }, (_, index) =>
+        projectAssignees?.get(index + 1) ?? "",
       ),
     };
   });

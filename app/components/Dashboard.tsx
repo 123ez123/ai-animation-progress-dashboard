@@ -26,6 +26,7 @@ export type Project = {
   coverImage: string;
   episodeProgress?: EpisodeStage[];
   episodeOverrides?: number[];
+  episodeAssignees?: string[];
   updatedAt: string;
   sortOrder: number;
 };
@@ -76,6 +77,17 @@ function episodeState(project: Project, episode: number) {
   const explicitStage = project.episodeProgress?.[episode - 1];
   if (explicitStage) return explicitStage;
   return "unmade";
+}
+
+function assigneeInitials(name: string) {
+  return Array.from(name.trim()).slice(0, 2).join("");
+}
+
+function assigneeHue(name: string) {
+  return Array.from(name).reduce(
+    (total, character) => total + (character.codePointAt(0) ?? 0),
+    0,
+  ) % 360;
 }
 
 function AnimatedNumber({ value }: { value: number }) {
@@ -130,11 +142,17 @@ export default function Dashboard() {
       if (!response.ok) throw new Error("读取项目数据失败");
       const data = (await response.json()) as { projects: Project[] };
       setProjects(data.projects);
-      setSelectedId((current) =>
-        data.projects.some((project) => project.id === current)
-          ? current
-          : (data.projects[0]?.id ?? ""),
-      );
+      setSelectedId((current) => {
+        if (data.projects.some((project) => project.id === current)) {
+          return current;
+        }
+        const requestedId = new URLSearchParams(window.location.search).get(
+          "project",
+        );
+        return data.projects.some((project) => project.id === requestedId)
+          ? String(requestedId)
+          : (data.projects[0]?.id ?? "");
+      });
       setError("");
     } catch (loadError) {
       if (!silent) {
@@ -284,6 +302,7 @@ export default function Dashboard() {
             {Array.from({ length: project.totalEpisodes }, (_, index) => {
               const episode = index + 1;
               const state = episodeState(project, episode);
+              const assignee = project.episodeAssignees?.[index]?.trim() ?? "";
               const stateLabel =
                 state === "delivered"
                   ? "已交付"
@@ -299,10 +318,26 @@ export default function Dashboard() {
                   className={`episode-cell ${state}`}
                   key={episode}
                   style={{ animationDelay: `${Math.min(index * 28, 560)}ms` }}
-                  title={`第 ${episode} 集 · ${stateLabel}`}
+                  title={`第 ${episode} 集 · ${stateLabel}${
+                    assignee ? ` · 负责人：${assignee}` : ""
+                  }`}
                 >
                   <b>第 {String(episode).padStart(2, "0")} 集</b>
                   <span>{stateLabel}</span>
+                  {assignee ? (
+                    <i
+                      className="episode-assignee"
+                      title={`负责人：${assignee}`}
+                      aria-label={`负责人：${assignee}`}
+                      style={
+                        {
+                          "--assignee-hue": assigneeHue(assignee),
+                        } as React.CSSProperties
+                      }
+                    >
+                      {assigneeInitials(assignee)}
+                    </i>
+                  ) : null}
                 </div>
               );
             })}
@@ -340,7 +375,10 @@ export default function Dashboard() {
 
         <footer className="footer">
           <span>数据每 3 秒自动同步</span>
-          <Link href="/manage" className="manage-link">
+          <Link
+            href={`/manage?project=${encodeURIComponent(project.id)}`}
+            className="manage-link"
+          >
             更新数据 →
           </Link>
         </footer>
