@@ -82,11 +82,14 @@ function productionDays(startedAt: string, endedAt: string) {
     const [year, month, day] = value.split("-").map(Number);
     return Date.UTC(year, month - 1, day);
   };
-  return Math.max(
-    1,
-    Math.floor((toUtc(endedAt || chinaDate()) - toUtc(startedAt)) / 86_400_000) +
-      1,
-  );
+  const start = toUtc(startedAt);
+  const end = toUtc(endedAt || chinaDate());
+  let days = 0;
+  for (let cursor = start; cursor <= end; cursor += 86_400_000) {
+    const weekday = new Date(cursor).getUTCDay();
+    if (weekday !== 0 && weekday !== 6) days += 1;
+  }
+  return days;
 }
 
 const emptyProject: Project = {
