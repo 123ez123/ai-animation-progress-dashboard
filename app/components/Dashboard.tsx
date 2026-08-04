@@ -27,6 +27,8 @@ export type Project = {
   episodeProgress?: EpisodeStage[];
   episodeOverrides?: number[];
   episodeAssignees?: string[];
+  episodeProductionStartedAt?: string[];
+  episodeProductionEndedAt?: string[];
   updatedAt: string;
   sortOrder: number;
 };

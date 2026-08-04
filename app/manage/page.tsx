@@ -67,6 +67,28 @@ function assigneeHue(name: string) {
   ) % 360;
 }
 
+function chinaDate() {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function productionDays(startedAt: string, endedAt: string) {
+  if (!startedAt) return 0;
+  const toUtc = (value: string) => {
+    const [year, month, day] = value.split("-").map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.max(
+    1,
+    Math.floor((toUtc(endedAt || chinaDate()) - toUtc(startedAt)) / 86_400_000) +
+      1,
+  );
+}
+
 const emptyProject: Project = {
   id: "",
   name: "未命名项目",
@@ -93,6 +115,8 @@ export default function ManagePage() {
   const [sorting, setSorting] = useState(false);
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [assigneeInput, setAssigneeInput] = useState("");
+  const [productionStartedInput, setProductionStartedInput] = useState("");
+  const [productionEndedInput, setProductionEndedInput] = useState("");
   const [note, setNote] = useState("");
 
   async function refresh(preferredId?: string) {
@@ -108,6 +132,12 @@ export default function ManagePage() {
     setDraft(nextProject ?? emptyProject);
     setAssigneeInput(
       nextProject?.episodeAssignees?.[selectedEpisode - 1]?.trim() ?? "",
+    );
+    setProductionStartedInput(
+      nextProject?.episodeProductionStartedAt?.[selectedEpisode - 1] ?? "",
+    );
+    setProductionEndedInput(
+      nextProject?.episodeProductionEndedAt?.[selectedEpisode - 1] ?? "",
     );
     if (nextId) {
       window.history.replaceState(
@@ -135,6 +165,8 @@ export default function ManagePage() {
     setDraft(project);
     setSelectedEpisode(1);
     setAssigneeInput(project.episodeAssignees?.[0]?.trim() ?? "");
+    setProductionStartedInput(project.episodeProductionStartedAt?.[0] ?? "");
+    setProductionEndedInput(project.episodeProductionEndedAt?.[0] ?? "");
     window.history.replaceState(
       null,
       "",
@@ -296,6 +328,38 @@ export default function ManagePage() {
     setSavingEpisode(false);
   }
 
+  async function saveEpisodeDates() {
+    if (!draft.id) {
+      setNote("新项目请先保存，再设置制作日期");
+      return;
+    }
+    setSavingEpisode(true);
+    setNote(`正在保存第 ${selectedEpisode} 集制作日期…`);
+    try {
+      const response = await fetch("/api/episodes", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          projectId: draft.id,
+          episodeNumber: selectedEpisode,
+          productionStartedAt: productionStartedInput,
+          productionEndedAt: productionEndedInput,
+        }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "制作日期保存失败");
+      await refresh(draft.id);
+      setNote(
+        productionStartedInput
+          ? `第 ${selectedEpisode} 集制作日期已保存`
+          : `第 ${selectedEpisode} 集制作日期已清除`,
+      );
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "制作日期保存失败");
+    }
+    setSavingEpisode(false);
+  }
+
   async function reorderProject(direction: ReorderDirection) {
     if (!draft.id) return;
     setSorting(true);
@@ -358,6 +422,10 @@ export default function ManagePage() {
         .filter(Boolean),
     ),
   ).sort((a, b) => a.localeCompare(b, "zh-CN"));
+  const selectedProductionDays = productionDays(
+    productionStartedInput,
+    productionEndedInput,
+  );
 
   return (
     <main className="manage-shell">
@@ -613,6 +681,10 @@ export default function ManagePage() {
                     defaultEpisodeStage();
                   const assignee =
                     draft.episodeAssignees?.[index]?.trim() ?? "";
+                  const productionStartedAt =
+                    draft.episodeProductionStartedAt?.[index] ?? "";
+                  const productionEndedAt =
+                    draft.episodeProductionEndedAt?.[index] ?? "";
                   return (
                     <button
                       type="button"
@@ -629,12 +701,21 @@ export default function ManagePage() {
                           draft.episodeOverrides?.includes(episode)
                             ? "该集已单独设置状态"
                             : "该集为默认“未制作”"
-                        }${assignee ? ` · 负责人：${assignee}` : ""}`
+                        }${assignee ? ` · 负责人：${assignee}` : ""}${
+                          productionStartedAt
+                            ? ` · 已制作 ${productionDays(
+                                productionStartedAt,
+                                productionEndedAt,
+                              )} 天`
+                            : ""
+                        }`
                       }
                       aria-pressed={selectedEpisode === episode}
                       onClick={() => {
                         setSelectedEpisode(episode);
                         setAssigneeInput(assignee);
+                        setProductionStartedInput(productionStartedAt);
+                        setProductionEndedInput(productionEndedAt);
                       }}
                     >
                       <b>第 {String(episode).padStart(2, "0")} 集</b>
@@ -691,6 +772,47 @@ export default function ManagePage() {
                 >
                   恢复默认未制作
                 </button>
+                <div className="episode-production-control">
+                  <div className="episode-production-summary">
+                    <span>制作周期</span>
+                    <strong>
+                      {productionStartedInput
+                        ? productionEndedInput
+                          ? `共制作 ${selectedProductionDays} 天`
+                          : `制作第 ${selectedProductionDays} 天`
+                        : "尚未开始计时"}
+                    </strong>
+                    <small>返修时间继续累计</small>
+                  </div>
+                  <label>
+                    开始日期
+                    <input
+                      type="date"
+                      value={productionStartedInput}
+                      onChange={(event) =>
+                        setProductionStartedInput(event.target.value)
+                      }
+                    />
+                  </label>
+                  <label>
+                    结束日期
+                    <input
+                      type="date"
+                      min={productionStartedInput || undefined}
+                      value={productionEndedInput}
+                      onChange={(event) =>
+                        setProductionEndedInput(event.target.value)
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={savingEpisode || !draft.id}
+                    onClick={saveEpisodeDates}
+                  >
+                    保存日期
+                  </button>
+                </div>
                 <div className="episode-assignee-control">
                   <label htmlFor="episode-assignee">负责人</label>
                   <input

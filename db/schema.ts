@@ -1,4 +1,9 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 
 export const projects = sqliteTable("projects", {
   id: text("id").primaryKey(),
@@ -28,3 +33,17 @@ export const scheduleEvents = sqliteTable("schedule_events", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+export const episodeProgress = sqliteTable(
+  "episode_progress",
+  {
+    projectId: text("project_id").notNull(),
+    episodeNumber: integer("episode_number").notNull(),
+    stage: text("stage").notNull(),
+    assignee: text("assignee").notNull().default(""),
+    productionStartedAt: text("production_started_at").notNull().default(""),
+    productionEndedAt: text("production_ended_at").notNull().default(""),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.projectId, table.episodeNumber] })],
+);

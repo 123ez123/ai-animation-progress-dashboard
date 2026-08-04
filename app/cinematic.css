@@ -953,10 +953,89 @@ body {
 .episode-status-panel {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 18px;
   padding-top: 18px;
   border-top: 1px solid rgba(235,216,196,.1);
+}
+
+.episode-production-control {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) auto auto auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: 5px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(235,216,196,.08);
+}
+
+.episode-production-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  min-height: 36px;
+}
+
+.episode-production-summary span,
+.episode-production-control label {
+  color: #c7a47e;
+  font-size: 12px;
+}
+
+.episode-production-summary strong {
+  color: #eee4da;
+  font-size: 15px;
+}
+
+.episode-production-summary small {
+  width: 100%;
+  color: #8f8792;
+  font-size: 10px;
+}
+
+.episode-production-control label {
+  display: grid;
+  gap: 5px;
+}
+
+.episode-production-control input {
+  height: 36px;
+  border: 1px solid rgba(235,216,196,.14);
+  border-radius: 10px;
+  outline: none;
+  padding: 0 10px;
+  background: rgba(255,255,255,.045);
+  color: #eee4da;
+  color-scheme: dark;
+  font-size: 12px;
+}
+
+.episode-production-control input:focus {
+  border-color: rgba(214,174,125,.48);
+  box-shadow: 0 0 0 4px rgba(210,166,113,.08);
+}
+
+.episode-production-control > button {
+  height: 36px;
+  border: 1px solid rgba(235,216,196,.16);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: rgba(255,255,255,.055);
+  color: #d7c5b4;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.episode-production-control > button:hover:not(:disabled) {
+  color: #261e29;
+  background: #d2a570;
+}
+
+.episode-production-control > button:disabled {
+  opacity: .45;
 }
 
 .episode-status-panel > strong {
@@ -1566,6 +1645,11 @@ body {
 
   .episode-assignee-control {
     grid-template-columns: 1fr;
+  }
+
+  .episode-production-control {
+    grid-template-columns: 1fr;
+    align-items: stretch;
   }
 
   .score-only .score-number {

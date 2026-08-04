@@ -38,6 +38,8 @@ const episodeSchemaSql = `CREATE TABLE IF NOT EXISTS episode_progress (
   episode_number INTEGER NOT NULL,
   stage TEXT NOT NULL,
   assignee TEXT NOT NULL DEFAULT '',
+  production_started_at TEXT NOT NULL DEFAULT '',
+  production_ended_at TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL,
   PRIMARY KEY (project_id, episode_number)
 )`;
@@ -120,6 +122,28 @@ async function ensureDatabase() {
     await binding
       .prepare(
         "ALTER TABLE episode_progress ADD COLUMN assignee TEXT NOT NULL DEFAULT ''",
+      )
+      .run();
+  }
+  if (
+    !episodeColumns.results.some(
+      (column) => column.name === "production_started_at",
+    )
+  ) {
+    await binding
+      .prepare(
+        "ALTER TABLE episode_progress ADD COLUMN production_started_at TEXT NOT NULL DEFAULT ''",
+      )
+      .run();
+  }
+  if (
+    !episodeColumns.results.some(
+      (column) => column.name === "production_ended_at",
+    )
+  ) {
+    await binding
+      .prepare(
+        "ALTER TABLE episode_progress ADD COLUMN production_ended_at TEXT NOT NULL DEFAULT ''",
       )
       .run();
   }
@@ -222,7 +246,8 @@ async function attachEpisodeProgress(
   if (projects.length === 0) return projects;
   const rows = await db()
     .prepare(
-      `SELECT project_id, episode_number, stage, assignee
+      `SELECT project_id, episode_number, stage, assignee,
+              production_started_at, production_ended_at
        FROM episode_progress
        ORDER BY project_id, episode_number`,
     )
@@ -231,9 +256,13 @@ async function attachEpisodeProgress(
       episode_number: number;
       stage: string;
       assignee: string;
+      production_started_at: string;
+      production_ended_at: string;
     }>();
   const overrides = new Map<string, Map<number, string>>();
   const assignees = new Map<string, Map<number, string>>();
+  const startedDates = new Map<string, Map<number, string>>();
+  const endedDates = new Map<string, Map<number, string>>();
   for (const row of rows.results) {
     if (!overrides.has(row.project_id)) {
       overrides.set(row.project_id, new Map());
@@ -247,11 +276,23 @@ async function attachEpisodeProgress(
     assignees
       .get(row.project_id)
       ?.set(Number(row.episode_number), String(row.assignee ?? ""));
+    if (!startedDates.has(row.project_id)) {
+      startedDates.set(row.project_id, new Map());
+      endedDates.set(row.project_id, new Map());
+    }
+    startedDates
+      .get(row.project_id)
+      ?.set(Number(row.episode_number), String(row.production_started_at ?? ""));
+    endedDates
+      .get(row.project_id)
+      ?.set(Number(row.episode_number), String(row.production_ended_at ?? ""));
   }
 
   return projects.map((project) => {
     const projectOverrides = overrides.get(String(project.id));
     const projectAssignees = assignees.get(String(project.id));
+    const projectStartedDates = startedDates.get(String(project.id));
+    const projectEndedDates = endedDates.get(String(project.id));
     const total = Number(project.totalEpisodes);
     return {
       ...project,
@@ -267,6 +308,12 @@ async function attachEpisodeProgress(
       ),
       episodeAssignees: Array.from({ length: total }, (_, index) =>
         projectAssignees?.get(index + 1) ?? "",
+      ),
+      episodeProductionStartedAt: Array.from({ length: total }, (_, index) =>
+        projectStartedDates?.get(index + 1) ?? "",
+      ),
+      episodeProductionEndedAt: Array.from({ length: total }, (_, index) =>
+        projectEndedDates?.get(index + 1) ?? "",
       ),
     };
   });
