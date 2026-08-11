@@ -5,6 +5,7 @@ type ProjectPayload = {
   name?: string;
   code?: string;
   tagline?: string;
+  projectLeads?: string;
   status?: string;
   totalEpisodes?: number;
   scriptDone?: number;
@@ -21,6 +22,7 @@ const schemaSql = `CREATE TABLE IF NOT EXISTS projects (
   name TEXT NOT NULL,
   code TEXT NOT NULL,
   tagline TEXT NOT NULL,
+  project_leads TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL,
   total_episodes INTEGER NOT NULL,
   script_done INTEGER NOT NULL,
@@ -115,6 +117,13 @@ async function ensureDatabase() {
       .prepare("ALTER TABLE projects ADD COLUMN cover_image TEXT NOT NULL DEFAULT ''")
       .run();
   }
+  if (!columns.results.some((column) => column.name === "project_leads")) {
+    await binding
+      .prepare(
+        "ALTER TABLE projects ADD COLUMN project_leads TEXT NOT NULL DEFAULT ''",
+      )
+      .run();
+  }
   const episodeColumns = await binding
     .prepare("PRAGMA table_info(episode_progress)")
     .all<{ name: string }>();
@@ -191,6 +200,7 @@ function normalize(payload: ProjectPayload) {
     name: String(payload.name ?? "").trim(),
     code: String(payload.code ?? "项目 / 新建").trim(),
     tagline: String(payload.tagline ?? "").trim(),
+    projectLeads: String(payload.projectLeads ?? "").trim().slice(0, 240),
     status: String(payload.status ?? "前期筹备").trim(),
     totalEpisodes: total,
     scriptDone: bounded(payload.scriptDone),
@@ -216,6 +226,7 @@ function mapProject(row: Record<string, unknown>) {
     name: row.name,
     code: row.code,
     tagline: row.tagline,
+    projectLeads: row.project_leads ?? "",
     status: row.status,
     totalEpisodes: row.total_episodes,
     scriptDone: row.script_done,
@@ -359,16 +370,17 @@ export async function POST(request: Request) {
     await db()
       .prepare(
         `INSERT INTO projects (
-          id, name, code, tagline, status, total_episodes, script_done,
+          id, name, code, tagline, project_leads, status, total_episodes, script_done,
           assets_done, production_done, delivered, accent, cover_image,
           updated_at, sort_order
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         id,
         payload.name,
         payload.code,
         payload.tagline,
+        payload.projectLeads,
         payload.status,
         payload.totalEpisodes,
         payload.scriptDone,
@@ -405,7 +417,7 @@ export async function PUT(request: Request) {
     await db()
       .prepare(
         `UPDATE projects SET
-          name = ?, code = ?, tagline = ?, status = ?, total_episodes = ?,
+          name = ?, code = ?, tagline = ?, project_leads = ?, status = ?, total_episodes = ?,
           script_done = ?, assets_done = ?, production_done = ?, delivered = ?,
           accent = ?, cover_image = ?, updated_at = ?, sort_order = ?
         WHERE id = ?`,
@@ -414,6 +426,7 @@ export async function PUT(request: Request) {
         payload.name,
         payload.code,
         payload.tagline,
+        payload.projectLeads,
         payload.status,
         payload.totalEpisodes,
         payload.scriptDone,

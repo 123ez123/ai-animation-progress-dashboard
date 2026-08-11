@@ -10,6 +10,7 @@ export const projects = sqliteTable("projects", {
   name: text("name").notNull(),
   code: text("code").notNull(),
   tagline: text("tagline").notNull(),
+  projectLeads: text("project_leads").notNull().default(""),
   status: text("status").notNull(),
   totalEpisodes: integer("total_episodes").notNull(),
   scriptDone: integer("script_done").notNull(),

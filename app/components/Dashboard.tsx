@@ -16,6 +16,7 @@ export type Project = {
   name: string;
   code: string;
   tagline: string;
+  projectLeads: string;
   status: string;
   totalEpisodes: number;
   scriptDone: number;
@@ -253,6 +254,12 @@ export default function Dashboard() {
             </div>
             <h1 className="project-title">{project.name}</h1>
             <p className="project-tagline">{project.tagline}</p>
+            {project.projectLeads ? (
+              <p className="project-leads">
+                <span>负责人：</span>
+                {project.projectLeads}
+              </p>
+            ) : null}
 
             <div className="hero-lower score-only">
               <div className="hero-score">

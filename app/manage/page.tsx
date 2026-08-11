@@ -97,6 +97,7 @@ const emptyProject: Project = {
   name: "未命名项目",
   code: "项目 / 新建",
   tagline: "填写一句项目状态说明。",
+  projectLeads: "",
   status: "前期筹备",
   totalEpisodes: 12,
   scriptDone: 0,
@@ -545,6 +546,19 @@ export default function ManagePage() {
                 value={draft.tagline}
                 onChange={(event) => update("tagline", event.target.value)}
               />
+            </div>
+            <div className="field full">
+              <label htmlFor="project-leads">项目负责人</label>
+              <input
+                id="project-leads"
+                maxLength={240}
+                placeholder="例如：张三、李四、王五"
+                value={draft.projectLeads}
+                onChange={(event) => update("projectLeads", event.target.value)}
+              />
+              <small className="field-help">
+                多人请用顿号、逗号或空格分隔，前台会完整显示在片名下方。
+              </small>
             </div>
             <div className="field full">
               <label htmlFor="cover">项目封面</label>

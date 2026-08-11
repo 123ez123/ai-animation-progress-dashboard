@@ -182,6 +182,19 @@ body {
   line-height: 1.75;
 }
 
+.project-leads {
+  max-width: 680px;
+  margin-top: 8px;
+  color: #e0b786;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: .02em;
+}
+
+.project-leads span {
+  color: #a99fac;
+}
+
 .project-visual {
   min-height: 0;
   aspect-ratio: 16 / 9;
@@ -694,6 +707,14 @@ body {
 
 .field select option {
   color: #211b27;
+}
+
+.field-help {
+  display: block;
+  margin-top: 7px;
+  color: #918793;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .number-stepper button {
