@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type {
   EpisodeStage,
   Project,
@@ -108,20 +108,19 @@ function TeamManager() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     const response = await fetch(`/api/team?month=${month}`, { cache: "no-store" });
     if (!response.ok) throw new Error("读取制作人员失败");
     const data = (await response.json()) as { members: TeamMember[] };
     setMembers(data.members);
-  }
+  }, [month]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const timer = window.setTimeout(() => {
       load().catch(() => setMembers([]));
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [month]);
+  }, [load]);
 
   async function addMember() {
     if (!name.trim()) return;
