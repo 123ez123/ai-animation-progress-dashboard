@@ -34,6 +34,13 @@ export type Project = {
   sortOrder: number;
 };
 
+type TeamMember = {
+  id: string;
+  name: string;
+  role: "制作" | "资产" | "剪辑";
+  projectIds: string[];
+};
+
 type StageKey = "scriptDone" | "assetsDone" | "productionDone" | "delivered";
 
 function clampProgress(value: number, total: number) {
@@ -136,14 +143,24 @@ function displayStatus(status: string) {
 
 export default function Dashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [error, setError] = useState("");
 
   async function loadProjects(silent = false) {
     try {
-      const response = await fetch("/api/projects", { cache: "no-store" });
+      const [response, teamResponse] = await Promise.all([
+        fetch("/api/projects", { cache: "no-store" }),
+        fetch("/api/team", { cache: "no-store" }),
+      ]);
       if (!response.ok) throw new Error("读取项目数据失败");
       const data = (await response.json()) as { projects: Project[] };
+      if (teamResponse.ok) {
+        const teamData = (await teamResponse.json()) as { members: TeamMember[] };
+        setTeamMembers(teamData.members);
+      } else {
+        setTeamMembers([]);
+      }
       setProjects(data.projects);
       setSelectedId((current) => {
         if (data.projects.some((project) => project.id === current)) {
@@ -198,6 +215,9 @@ export default function Dashboard() {
     { name: "交付", value: project.delivered, key: "delivered" },
   ];
   const visualNumber = project.code.split("/").at(-1)?.trim() || "01";
+  const projectTeamMembers = teamMembers.filter((member) =>
+    member.projectIds.includes(project.id),
+  );
 
   return (
     <main
@@ -262,6 +282,17 @@ export default function Dashboard() {
                 <span>负责人：</span>
                 {project.projectLeads}
               </p>
+            ) : null}
+            {projectTeamMembers.length > 0 ? (
+              <div className="project-team">
+                <span>制作人员：</span>
+                {projectTeamMembers.map((member) => (
+                  <i className={`project-team-member is-${member.role}`} key={member.id}>
+                    <b>{member.name}</b>
+                    <small>{member.role}</small>
+                  </i>
+                ))}
+              </div>
             ) : null}
 
             <div className="hero-lower score-only">

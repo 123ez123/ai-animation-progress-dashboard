@@ -98,11 +98,15 @@ type TeamMember = {
   role: "制作" | "资产" | "剪辑";
   target: number;
   actual: number;
+  projectIds: string[];
 };
+
+type TeamProject = { id: string; name: string };
 
 export function TeamManager({ editorPassword }: { editorPassword: string }) {
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [members, setMembers] = useState<TeamMember[]>([]);
+  const [teamProjects, setTeamProjects] = useState<TeamProject[]>([]);
   const [name, setName] = useState("");
   const [role, setRole] = useState<TeamMember["role"]>("制作");
   const [busy, setBusy] = useState(false);
@@ -129,6 +133,26 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  useEffect(() => {
+    fetch("/api/projects", { cache: "no-store" })
+      .then((response) => response.json() as Promise<{ projects: TeamProject[] }>)
+      .then((data) => setTeamProjects(data.projects ?? []))
+      .catch(() => setTeamProjects([]));
+  }, []);
+
+  function toggleMemberProject(memberId: string, projectId: string) {
+    setMembers((current) => current.map((member) => {
+      if (member.id !== memberId) return member;
+      const selected = member.projectIds.includes(projectId);
+      return {
+        ...member,
+        projectIds: selected
+          ? member.projectIds.filter((id) => id !== projectId)
+          : [...member.projectIds, projectId],
+      };
+    }));
+  }
 
   async function addMember() {
     if (!name.trim()) return;
@@ -174,6 +198,7 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
           role: member.role,
           target: member.target,
           actual: member.actual,
+          projectIds: member.projectIds,
         }),
       });
       const data = (await response.json()) as { error?: string };
@@ -274,6 +299,20 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
               {savingMemberId === member.id ? "保存中…" : savedMemberId === member.id ? "已保存 ✓" : "保存"}
             </button>
             <button type="button" className="team-remove-button" disabled={busy} onClick={() => removeMember(member)}>移除</button>
+            <div className="team-member-projects">
+              <span>负责项目</span>
+              {teamProjects.length ? teamProjects.map((project) => (
+                <button
+                  type="button"
+                  key={project.id}
+                  className={member.projectIds.includes(project.id) ? "active" : ""}
+                  disabled={busy}
+                  onClick={() => toggleMemberProject(member.id, project.id)}
+                >
+                  {project.name}
+                </button>
+              )) : <small>暂无可选择项目</small>}
+            </div>
           </div>
         ))}
         {members.length === 0 ? <p className="team-manager-empty">还没有人员，请先添加名单。</p> : null}

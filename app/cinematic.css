@@ -362,6 +362,36 @@ body {
   color: #a99fac;
 }
 
+.project-team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  max-width: 720px;
+  margin-top: 10px;
+  color: #a99fac;
+  font-size: 13px;
+}
+
+.project-team-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 9px;
+  border: 1px solid rgba(223,176,111,.35);
+  border-radius: 999px;
+  color: #e8d9c7;
+  background: rgba(255,255,255,.045);
+  font-style: normal;
+}
+
+.project-team-member b { font-size: 13px; font-weight: 600; }
+.project-team-member small { color: #dfb06f; font-size: 10px; }
+.project-team-member.is-资产 { border-color: rgba(132,196,200,.42); }
+.project-team-member.is-资产 small { color: #84c4c8; }
+.project-team-member.is-剪辑 { border-color: rgba(220,142,163,.42); }
+.project-team-member.is-剪辑 small { color: #dc8ea3; }
+
 .project-visual {
   min-height: 0;
   aspect-ratio: 16 / 9;
@@ -919,6 +949,39 @@ body {
   padding: 10px 0;
   border-top: 1px solid rgba(235,216,196,.08);
 }
+
+.team-member-projects {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.team-member-projects > span {
+  color: #a99fac;
+  font-size: 11px;
+}
+
+.team-member-projects button {
+  min-height: 27px;
+  border: 1px solid rgba(235,216,196,.15);
+  border-radius: 999px;
+  padding: 0 9px;
+  color: #bdb1b9;
+  background: rgba(255,255,255,.035);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.team-member-projects button.active {
+  border-color: rgba(210,165,112,.6);
+  color: #281f29;
+  background: #d2a570;
+}
+
+.team-member-projects small { color: #a99fac; font-size: 11px; }
 
 .team-member-name { min-width: 122px; }
 .team-member-name input { width: 112px; }

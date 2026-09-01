@@ -45,7 +45,7 @@ export default function TeamManagePage() {
         {verified ? (
           <>
             <p className="team-settings-intro">
-              这里是独立的人员月度验收页面。填写的目标与实际完成量按全团队、跨项目汇总，不会改动项目总进度、分集状态或交付数据。
+              这里是独立的人员月度验收页面。填写的目标与实际完成量按全团队、跨项目汇总；也可以给人员勾选负责项目，首页会自动展示对应人员，不会改动项目总进度、分集状态或交付数据。
             </p>
             <TeamManager editorPassword={password} />
           </>
