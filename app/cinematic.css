@@ -263,6 +263,7 @@ body {
 .team-progress-row-head {
   gap: 10px;
   margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 
 .team-progress-row-head strong {
@@ -1113,20 +1114,7 @@ body {
 
 .team-overview-row .team-progress-row-head { margin-bottom: 12px; }
 
-.team-overview-projects {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: -2px 0 12px;
-}
-
-.team-overview-projects > span {
-  color: #8f8590;
-  font-size: 11px;
-}
-
-.team-overview-projects i {
+.team-project-tag {
   padding: 3px 7px;
   border: 1px solid rgba(210,165,112,.27);
   border-radius: 999px;

@@ -86,14 +86,9 @@ export default function TeamPage() {
                   <div className="team-progress-row-head">
                     <strong>{member.name}</strong>
                     <span className="team-role">{member.role}</span>
+                    {projectNames.map((projectName) => <i className="team-project-tag" key={projectName}>{projectName}</i>)}
                     <b>{member.actual} / {member.target} {unit}</b>
                   </div>
-                  {projectNames.length > 0 ? (
-                    <div className="team-overview-projects">
-                      <span>负责项目</span>
-                      {projectNames.map((projectName) => <i key={projectName}>{projectName}</i>)}
-                    </div>
-                  ) : null}
                   <div className="team-progress-track"><i style={{ width: `${percent}%` }} /></div>
                   <small>本月完成 {percent}%</small>
                 </article>
