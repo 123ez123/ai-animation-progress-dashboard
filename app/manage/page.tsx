@@ -100,7 +100,7 @@ type TeamMember = {
   actual: number;
 };
 
-export function TeamManager() {
+export function TeamManager({ editorPassword }: { editorPassword: string }) {
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [name, setName] = useState("");
@@ -128,7 +128,10 @@ export function TeamManager() {
     try {
       const response = await fetch("/api/team", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "x-team-editor-password": editorPassword,
+        },
         body: JSON.stringify({ name: name.trim(), role }),
       });
       const data = (await response.json()) as { error?: string };
@@ -148,7 +151,10 @@ export function TeamManager() {
     try {
       const response = await fetch("/api/team", {
         method: "PUT",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "x-team-editor-password": editorPassword,
+        },
         body: JSON.stringify({
           month,
           memberId: member.id,
@@ -171,7 +177,10 @@ export function TeamManager() {
   async function removeMember(member: TeamMember) {
     if (!window.confirm(`确定移除 ${member.name} 吗？历史月度数据也会一并删除。`)) return;
     setBusy(true);
-    await fetch(`/api/team?id=${encodeURIComponent(member.id)}`, { method: "DELETE" });
+    await fetch(`/api/team?id=${encodeURIComponent(member.id)}`, {
+      method: "DELETE",
+      headers: { "x-team-editor-password": editorPassword },
+    });
     await load();
     window.dispatchEvent(new Event("team-roster-updated"));
     setBusy(false);

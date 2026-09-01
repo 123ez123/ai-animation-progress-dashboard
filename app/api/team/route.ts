@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { isTeamEditor } from "./editor-auth";
 
 type TeamRole = "制作" | "资产";
 
@@ -75,6 +76,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (!(await isTeamEditor(request))) {
+      return Response.json({ error: "需要编辑密码" }, { status: 401 });
+    }
     await ensureDatabase();
     const payload = (await request.json()) as { name?: string; role?: TeamRole };
     const name = String(payload.name ?? "").trim().slice(0, 30);
@@ -98,6 +102,9 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    if (!(await isTeamEditor(request))) {
+      return Response.json({ error: "需要编辑密码" }, { status: 401 });
+    }
     await ensureDatabase();
     const payload = (await request.json()) as {
       month?: string;
@@ -160,6 +167,9 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    if (!(await isTeamEditor(request))) {
+      return Response.json({ error: "需要编辑密码" }, { status: 401 });
+    }
     await ensureDatabase();
     const id = new URL(request.url).searchParams.get("id");
     if (!id) return Response.json({ error: "缺少人员编号" }, { status: 400 });

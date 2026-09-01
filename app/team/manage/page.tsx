@@ -1,9 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { TeamManager } from "../../manage/page";
 
 export default function TeamManagePage() {
+  const [password, setPassword] = useState("");
+  const [verified, setVerified] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState("");
+
+  async function unlock() {
+    if (!password) return;
+    setChecking(true);
+    setError("");
+    try {
+      const response = await fetch("/api/team/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "验证失败");
+      setVerified(true);
+    } catch (unlockError) {
+      setError(unlockError instanceof Error ? unlockError.message : "验证失败");
+    }
+    setChecking(false);
+  }
+
   return (
     <main className="manage-shell team-settings-shell">
       <div className="manage-wrap">
@@ -17,10 +42,37 @@ export default function TeamManagePage() {
             <Link href="/" className="back-link">返回进度面板 ↗</Link>
           </div>
         </header>
-        <p className="team-settings-intro">
-          这里是独立的人员月度验收页面。填写的目标与实际完成量按全团队、跨项目汇总，不会改动项目总进度、分集状态或交付数据。
-        </p>
-        <TeamManager />
+        {verified ? (
+          <>
+            <p className="team-settings-intro">
+              这里是独立的人员月度验收页面。填写的目标与实际完成量按全团队、跨项目汇总，不会改动项目总进度、分集状态或交付数据。
+            </p>
+            <TeamManager editorPassword={password} />
+          </>
+        ) : (
+          <section className="team-password-gate">
+            <span className="section-kicker">需要管理权限</span>
+            <h2>输入编辑密码</h2>
+            <p>验证通过后，才可以修改人员、月度目标与验收完成量。</p>
+            <div>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoFocus
+                placeholder="请输入编辑密码"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") unlock();
+                }}
+              />
+              <button type="button" disabled={checking || !password} onClick={unlock}>
+                {checking ? "验证中…" : "进入编辑"}
+              </button>
+            </div>
+            {error ? <small>{error}</small> : null}
+          </section>
+        )}
       </div>
     </main>
   );

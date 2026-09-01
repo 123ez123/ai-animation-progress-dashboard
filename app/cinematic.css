@@ -921,6 +921,62 @@ body {
   line-height: 1.8;
 }
 
+.team-password-gate {
+  max-width: 560px;
+  margin: clamp(36px, 8vw, 88px) auto;
+  padding: clamp(28px, 5vw, 48px);
+  border: 1px solid rgba(238,218,198,.16);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 84% 0%, rgba(210,165,112,.13), transparent 30%),
+    rgba(255,255,255,.045);
+  box-shadow: 0 28px 60px rgba(0,0,0,.18);
+}
+
+.team-password-gate h2 {
+  margin: 8px 0 10px;
+  color: #f1e9df;
+  font-size: 28px;
+}
+
+.team-password-gate p {
+  margin: 0 0 24px;
+  color: #a99fac;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.team-password-gate > div {
+  display: flex;
+  gap: 10px;
+}
+
+.team-password-gate input {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+  border: 1px solid rgba(235,216,196,.16);
+  border-radius: 11px;
+  padding: 0 12px;
+  background: rgba(255,255,255,.05);
+  color: #eee4da;
+  font-size: 14px;
+}
+
+.team-password-gate button {
+  height: 42px;
+  border: 0;
+  border-radius: 11px;
+  padding: 0 16px;
+  background: linear-gradient(145deg, #dfbd91, #bc8e68);
+  color: #261e29;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.team-password-gate button:disabled { opacity: .55; cursor: not-allowed; }
+.team-password-gate small { display: block; margin-top: 10px; color: #d99b99; }
+
 .team-overview {
   padding: clamp(24px, 4vw, 42px);
   border: 1px solid rgba(238,218,198,.14);
@@ -964,6 +1020,7 @@ body {
   .team-overview-head { flex-direction: column; }
   .team-overview-list { grid-template-columns: 1fr; }
   .team-page-links { justify-content: flex-start; }
+  .team-password-gate > div { flex-direction: column; }
 }
 
 @media (max-width: 620px) {
