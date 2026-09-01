@@ -36,6 +36,14 @@ export type Project = {
 
 type StageKey = "scriptDone" | "assetsDone" | "productionDone" | "delivered";
 
+type TeamMember = {
+  id: string;
+  name: string;
+  role: "制作" | "资产";
+  target: number;
+  actual: number;
+};
+
 function clampProgress(value: number, total: number) {
   if (!total) return 0;
   return Math.max(0, Math.min(100, Math.round((value / total) * 100)));
@@ -138,6 +146,10 @@ export default function Dashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [error, setError] = useState("");
+  const [showTeamProgress, setShowTeamProgress] = useState(false);
+  const [teamMonth, setTeamMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [teamLoading, setTeamLoading] = useState(false);
 
   async function loadProjects(silent = false) {
     try {
@@ -177,6 +189,30 @@ export default function Dashboard() {
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
+
+  useEffect(() => {
+    if (!showTeamProgress) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => setTeamLoading(true), 0);
+    fetch(`/api/team?month=${teamMonth}`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("读取人员进度失败");
+        return (await response.json()) as { members: TeamMember[] };
+      })
+      .then((data) => {
+        if (!cancelled) setTeamMembers(data.members);
+      })
+      .catch(() => {
+        if (!cancelled) setTeamMembers([]);
+      })
+      .finally(() => {
+        if (!cancelled) setTeamLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [showTeamProgress, teamMonth]);
 
   const project = useMemo(
     () => projects.find((item) => item.id === selectedId) ?? projects[0],
@@ -241,7 +277,61 @@ export default function Dashboard() {
               {item.name}
             </button>
           ))}
+          <button
+            className={`team-progress-trigger ${showTeamProgress ? "active" : ""}`}
+            type="button"
+            onClick={() => setShowTeamProgress(true)}
+          >
+            制作人员进度
+          </button>
         </nav>
+
+        {showTeamProgress ? (
+          <div className="team-progress-drawer" role="dialog" aria-modal="true" aria-label="制作人员进度">
+            <button
+              type="button"
+              className="team-progress-backdrop"
+              aria-label="关闭制作人员进度"
+              onClick={() => setShowTeamProgress(false)}
+            />
+            <aside className="team-progress-panel">
+              <div className="team-progress-heading">
+                <div>
+                  <span className="section-kicker">人员目标追踪</span>
+                  <h2>制作人员进度</h2>
+                </div>
+                <button type="button" className="team-progress-close" onClick={() => setShowTeamProgress(false)}>
+                  关闭
+                </button>
+              </div>
+              <label className="team-month-picker">
+                统计月份
+                <input type="month" value={teamMonth} onChange={(event) => setTeamMonth(event.target.value)} />
+              </label>
+              {teamLoading ? <p className="team-progress-empty">正在读取人员进度…</p> : null}
+              {!teamLoading && teamMembers.length === 0 ? (
+                <p className="team-progress-empty">后台还没有添加制作人员。</p>
+              ) : null}
+              <div className="team-progress-list">
+                {teamMembers.map((member) => {
+                  const percent = member.target > 0 ? Math.min(100, Math.round((member.actual / member.target) * 100)) : 0;
+                  const unit = member.role === "资产" ? "张" : "分钟";
+                  return (
+                    <div className="team-progress-row" key={member.id}>
+                      <div className="team-progress-row-head">
+                        <strong>{member.name}</strong>
+                        <span>{member.role}</span>
+                        <b>{member.actual} / {member.target} {unit}</b>
+                      </div>
+                      <div className="team-progress-track"><i style={{ width: `${percent}%` }} /></div>
+                      <small>{percent}% 完成</small>
+                    </div>
+                  );
+                })}
+              </div>
+            </aside>
+          </div>
+        ) : null}
 
         <section
           className="hero-grid"

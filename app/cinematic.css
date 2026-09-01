@@ -154,6 +154,155 @@ body {
     inset 0 1px 0 rgba(255,255,255,.4);
 }
 
+.team-progress-trigger {
+  border: 1px solid rgba(238,216,192,.25);
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: rgba(213,168,111,.12);
+  color: #e1c39d;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.team-progress-trigger:hover,
+.team-progress-trigger.active {
+  color: #241c26;
+  background: linear-gradient(145deg, #e2c39c, #c49368);
+}
+
+.team-progress-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.team-progress-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(9,8,16,.58);
+  backdrop-filter: blur(5px);
+  cursor: pointer;
+}
+
+.team-progress-panel {
+  position: relative;
+  width: min(440px, 92vw);
+  height: 100%;
+  overflow-y: auto;
+  padding: 34px 28px;
+  border-left: 1px solid rgba(238,216,192,.16);
+  background: linear-gradient(160deg, rgba(47,38,51,.98), rgba(27,25,37,.98));
+  box-shadow: -20px 0 60px rgba(0,0,0,.28);
+  animation: team-drawer-in .3s ease both;
+}
+
+@keyframes team-drawer-in {
+  from { transform: translateX(100%); opacity: .5; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.team-progress-heading,
+.team-progress-row-head {
+  display: flex;
+  align-items: center;
+}
+
+.team-progress-heading {
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+
+.team-progress-heading h2 {
+  margin: 6px 0 0;
+  color: #f1e9df;
+  font-size: 27px;
+}
+
+.team-progress-close {
+  border: 1px solid rgba(238,216,192,.18);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: rgba(255,255,255,.05);
+  color: #c9bac0;
+  cursor: pointer;
+}
+
+.team-month-picker {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 28px;
+  color: #c7a47e;
+  font-size: 12px;
+}
+
+.team-month-picker input {
+  width: 180px;
+  height: 38px;
+  border: 1px solid rgba(235,216,196,.16);
+  border-radius: 10px;
+  padding: 0 10px;
+  background: rgba(255,255,255,.05);
+  color: #eee4da;
+  color-scheme: dark;
+}
+
+.team-progress-list {
+  display: grid;
+  gap: 22px;
+}
+
+.team-progress-row {
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(235,216,196,.1);
+}
+
+.team-progress-row-head {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.team-progress-row-head strong {
+  color: #f0e6dc;
+  font-size: 17px;
+}
+
+.team-progress-row-head span {
+  color: #c7a47e;
+  font-size: 12px;
+}
+
+.team-progress-row-head b {
+  margin-left: auto;
+  color: #dcb784;
+  font-size: 13px;
+}
+
+.team-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255,255,255,.09);
+}
+
+.team-progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b97f61, #e3bd88);
+  transition: width .45s ease;
+}
+
+.team-progress-row small,
+.team-progress-empty {
+  display: block;
+  margin-top: 8px;
+  color: #a99da7;
+  font-size: 12px;
+}
+
 .eyebrow {
   color: #d4ad78;
   font-size: 12px;
@@ -668,6 +817,111 @@ body {
   box-shadow: 0 28px 60px rgba(0,0,0,.2);
 }
 
+.team-manager {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid rgba(238,218,198,.14);
+  border-radius: 20px;
+  background: rgba(255,255,255,.045);
+}
+
+.team-manager-heading,
+.team-add-row,
+.team-manager-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-manager-heading {
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.team-manager-heading h2 {
+  margin: 6px 0 0;
+  color: #f1e9df;
+  font-size: 22px;
+}
+
+.team-manager-heading label,
+.team-manager-row label {
+  display: grid;
+  gap: 5px;
+  color: #c7a47e;
+  font-size: 11px;
+}
+
+.team-manager input,
+.team-manager select {
+  height: 36px;
+  border: 1px solid rgba(235,216,196,.14);
+  border-radius: 9px;
+  padding: 0 10px;
+  background: rgba(255,255,255,.05);
+  color: #eee4da;
+  color-scheme: dark;
+  font-size: 12px;
+}
+
+.team-add-row input { flex: 1; }
+
+.team-add-row button,
+.team-save-button,
+.team-remove-button {
+  height: 36px;
+  border: 1px solid rgba(235,216,196,.16);
+  border-radius: 999px;
+  padding: 0 13px;
+  background: rgba(255,255,255,.055);
+  color: #d7c5b4;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.team-add-row button:hover:not(:disabled),
+.team-save-button:hover:not(:disabled) {
+  color: #261e29;
+  background: #d2a570;
+}
+
+.team-manager-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.team-manager-row {
+  padding: 10px 0;
+  border-top: 1px solid rgba(235,216,196,.08);
+}
+
+.team-manager-person {
+  min-width: 140px;
+  display: grid;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.team-manager-person strong { color: #eee4da; font-size: 14px; }
+.team-manager-person span { color: #9f95a1; font-size: 11px; }
+.team-manager-row label input { width: 94px; }
+.team-remove-button { color: #b99191; }
+.team-manager-empty,
+.team-manager-message { color: #a99fac; font-size: 12px; }
+.team-manager-message { margin: 13px 0 0; }
+
+@media (max-width: 620px) {
+  .team-manager-heading,
+  .team-add-row,
+  .team-manager-row { align-items: stretch; flex-wrap: wrap; }
+  .team-manager-heading label { width: 100%; }
+  .team-manager-row { gap: 8px; }
+  .team-manager-person { width: 100%; }
+  .team-manager-row label { flex: 1; }
+  .team-manager-row label input { width: 100%; }
+}
+
 .editor-tip,
 .number-card {
   color: #a99fac;
@@ -1105,7 +1359,8 @@ body {
   font-size: 12px;
 }
 
-.episode-assignee-control input {
+.episode-assignee-control input,
+.episode-assignee-control select {
   height: 36px;
   border: 1px solid rgba(235,216,196,.14);
   border-radius: 10px;
@@ -1116,7 +1371,8 @@ body {
   font-size: 13px;
 }
 
-.episode-assignee-control input:focus {
+.episode-assignee-control input:focus,
+.episode-assignee-control select:focus {
   border-color: rgba(214,174,125,.48);
   box-shadow: 0 0 0 4px rgba(210,166,113,.08);
 }

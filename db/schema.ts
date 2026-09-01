@@ -48,3 +48,23 @@ export const episodeProgress = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.projectId, table.episodeNumber] })],
 );
+
+export const teamMembers = sqliteTable("team_members", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  createdAt: text("created_at").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const teamMonthlyProgress = sqliteTable(
+  "team_monthly_progress",
+  {
+    id: text("id").primaryKey(),
+    month: text("month").notNull(),
+    memberId: text("member_id").notNull(),
+    target: text("target").notNull().default("0"),
+    actual: text("actual").notNull().default("0"),
+    updatedAt: text("updated_at").notNull(),
+  },
+);

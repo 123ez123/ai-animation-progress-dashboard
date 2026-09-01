@@ -92,6 +92,119 @@ function productionDays(startedAt: string, endedAt: string) {
   return days;
 }
 
+type TeamMember = {
+  id: string;
+  name: string;
+  role: "制作" | "资产";
+  target: number;
+  actual: number;
+};
+
+function TeamManager() {
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [name, setName] = useState("");
+  const [role, setRole] = useState<"制作" | "资产">("制作");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function load() {
+    const response = await fetch(`/api/team?month=${month}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("读取制作人员失败");
+    const data = (await response.json()) as { members: TeamMember[] };
+    setMembers(data.members);
+  }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      load().catch(() => setMembers([]));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [month]);
+
+  async function addMember() {
+    if (!name.trim()) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/team", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), role }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "添加人员失败");
+      setName("");
+      await load();
+      setMessage("人员已添加");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "添加人员失败");
+    }
+    setBusy(false);
+  }
+
+  async function saveMember(member: TeamMember) {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/team", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ month, memberId: member.id, target: member.target, actual: member.actual }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "保存人员进度失败");
+      setMessage(`${member.name} 的 ${month} 目标已保存`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "保存人员进度失败");
+    }
+    setBusy(false);
+  }
+
+  async function removeMember(member: TeamMember) {
+    if (!window.confirm(`确定移除 ${member.name} 吗？历史月度数据也会一并删除。`)) return;
+    setBusy(true);
+    await fetch(`/api/team?id=${encodeURIComponent(member.id)}`, { method: "DELETE" });
+    await load();
+    setBusy(false);
+  }
+
+  return (
+    <section className="team-manager">
+      <div className="team-manager-heading">
+        <div>
+          <span className="section-kicker">人员与月度目标</span>
+          <h2>制作人员名单</h2>
+        </div>
+        <label>
+          统计月份
+          <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+        </label>
+      </div>
+      <div className="team-add-row">
+        <input placeholder="输入姓名" value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addMember(); }} />
+        <select value={role} onChange={(event) => setRole(event.target.value as "制作" | "资产")}>
+          <option value="制作">制作（分钟）</option>
+          <option value="资产">资产（张数）</option>
+        </select>
+        <button type="button" onClick={addMember} disabled={busy || !name.trim()}>添加人员</button>
+      </div>
+      <div className="team-manager-list">
+        {members.map((member) => (
+          <div className="team-manager-row" key={member.id}>
+            <div className="team-manager-person"><strong>{member.name}</strong><span>{member.role === "资产" ? "按张数" : "按分钟"}</span></div>
+            <label>目标<input type="number" min="0" step="0.5" value={member.target} onChange={(event) => setMembers((current) => current.map((item) => item.id === member.id ? { ...item, target: Number(event.target.value) } : item))} /></label>
+            <label>实际<input type="number" min="0" step="0.5" value={member.actual} onChange={(event) => setMembers((current) => current.map((item) => item.id === member.id ? { ...item, actual: Number(event.target.value) } : item))} /></label>
+            <button type="button" className="team-save-button" disabled={busy} onClick={() => saveMember(member)}>保存</button>
+            <button type="button" className="team-remove-button" disabled={busy} onClick={() => removeMember(member)}>移除</button>
+          </div>
+        ))}
+        {members.length === 0 ? <p className="team-manager-empty">还没有人员，请先添加名单。</p> : null}
+      </div>
+      {message ? <p className="team-manager-message">{message}</p> : null}
+    </section>
+  );
+}
+
 const emptyProject: Project = {
   id: "",
   name: "未命名项目",
@@ -446,6 +559,8 @@ export default function ManagePage() {
             查看进度面板 ↗
           </Link>
         </header>
+
+        <TeamManager />
 
         <nav className="manage-tabs" aria-label="选择编辑项目">
           {projects.map((project) => (
@@ -832,22 +947,16 @@ export default function ManagePage() {
                 </div>
                 <div className="episode-assignee-control">
                   <label htmlFor="episode-assignee">负责人</label>
-                  <input
+                  <select
                     id="episode-assignee"
-                    list="known-assignees"
-                    maxLength={20}
-                    placeholder="输入姓名"
                     value={assigneeInput}
                     onChange={(event) => setAssigneeInput(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") saveEpisodeAssignee();
-                    }}
-                  />
-                  <datalist id="known-assignees">
+                  >
+                    <option value="">未指定负责人</option>
                     {knownAssignees.map((name) => (
-                      <option value={name} key={name} />
+                      <option value={name} key={name}>{name}</option>
                     ))}
-                  </datalist>
+                  </select>
                   <button
                     type="button"
                     disabled={savingEpisode || !draft.id}
