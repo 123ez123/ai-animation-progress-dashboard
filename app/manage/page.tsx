@@ -95,7 +95,7 @@ function productionDays(startedAt: string, endedAt: string) {
 type TeamMember = {
   id: string;
   name: string;
-  role: "制作" | "资产" | "平类" | "剪辑";
+  role: "制作" | "资产" | "剪辑";
   target: number;
   actual: number;
 };
@@ -232,7 +232,6 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
         <select value={role} onChange={(event) => setRole(event.target.value as TeamMember["role"])}>
           <option value="制作">制作（分钟）</option>
           <option value="资产">资产（张数）</option>
-          <option value="平类">平类（张数）</option>
           <option value="剪辑">剪辑（分钟）</option>
         </select>
         <button type="button" onClick={addMember} disabled={busy || !name.trim()}>添加人员</button>
@@ -266,7 +265,6 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
               >
                 <option value="制作">制作（分钟）</option>
                 <option value="资产">资产（张数）</option>
-                <option value="平类">平类（张数）</option>
                 <option value="剪辑">剪辑（分钟）</option>
               </select>
             </label>

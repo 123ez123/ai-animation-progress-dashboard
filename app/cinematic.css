@@ -284,15 +284,12 @@ body {
 
 .team-overview-row.is-production .team-role { color: #dfb06f; }
 .team-overview-row.is-assets .team-role { color: #84c4c8; }
-.team-overview-row.is-graphics .team-role { color: #b6a0db; }
 .team-overview-row.is-editing .team-role { color: #dc8ea3; }
 .team-overview-row.is-production .team-progress-track i { background: linear-gradient(90deg, #c99257, #e4c488); }
 .team-overview-row.is-assets .team-progress-track i { background: linear-gradient(90deg, #568c95, #95d1ca); }
-.team-overview-row.is-graphics .team-progress-track i { background: linear-gradient(90deg, #756594, #b8a1dc); }
 .team-overview-row.is-editing .team-progress-track i { background: linear-gradient(90deg, #a35c72, #e4a0b3); }
 .team-overview-row.is-production .team-progress-row-head b { color: #dcb784; }
 .team-overview-row.is-assets .team-progress-row-head b { color: #9bcfd0; }
-.team-overview-row.is-graphics .team-progress-row-head b { color: #c1aedf; }
 .team-overview-row.is-editing .team-progress-row-head b { color: #e3a2b3; }
 
 .team-progress-row-head b {
