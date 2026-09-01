@@ -172,7 +172,7 @@ body {
 
 .team-progress-drawer {
   position: fixed;
-  inset: 0;
+  inset: 76px 0 0;
   z-index: 20;
   display: flex;
   justify-content: flex-end;
