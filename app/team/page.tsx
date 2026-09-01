@@ -68,10 +68,10 @@ export default function TeamPage() {
               const percent = member.target > 0 ? Math.min(100, Math.round((member.actual / member.target) * 100)) : 0;
               const unit = member.role === "资产" ? "张" : "分钟";
               return (
-                <article className="team-overview-row" key={member.id}>
+                <article className={`team-overview-row ${member.role === "资产" ? "is-assets" : "is-production"}`} key={member.id}>
                   <div className="team-progress-row-head">
                     <strong>{member.name}</strong>
-                    <span>{member.role === "资产" ? "资产" : "制作"}</span>
+                    <span className="team-role">{member.role === "资产" ? "资产" : "制作"}</span>
                     <b>{member.actual} / {member.target} {unit}</b>
                   </div>
                   <div className="team-progress-track"><i style={{ width: `${percent}%` }} /></div>
