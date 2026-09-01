@@ -135,6 +135,7 @@ function TeamManager() {
       if (!response.ok) throw new Error(data.error ?? "添加人员失败");
       setName("");
       await load();
+      window.dispatchEvent(new Event("team-roster-updated"));
       setMessage("人员已添加");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "添加人员失败");
@@ -233,6 +234,7 @@ export default function ManagePage() {
   const [assigneeInput, setAssigneeInput] = useState("");
   const [productionStartedInput, setProductionStartedInput] = useState("");
   const [productionEndedInput, setProductionEndedInput] = useState("");
+  const [rosterNames, setRosterNames] = useState<string[]>([]);
   const [note, setNote] = useState("");
 
   async function refresh(preferredId?: string) {
@@ -274,6 +276,21 @@ export default function ManagePage() {
     );
     return () => window.clearTimeout(initialLoad);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const refreshRoster = () => {
+      fetch("/api/team", { cache: "no-store" })
+        .then((response) => response.json() as Promise<{ members: Array<{ name: string }> }>)
+        .then((data) => setRosterNames(data.members.map((member) => member.name)))
+        .catch(() => setRosterNames([]));
+    };
+    const timer = window.setTimeout(refreshRoster, 0);
+    window.addEventListener("team-roster-updated", refreshRoster);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("team-roster-updated", refreshRoster);
+    };
   }, []);
 
   function selectProject(project: Project) {
@@ -531,12 +548,13 @@ export default function ManagePage() {
     (project) => project.id === draft.id,
   );
   const knownAssignees = Array.from(
-    new Set(
-      projects
+    new Set([
+      ...projects
         .flatMap((project) => project.episodeAssignees ?? [])
         .map((name) => name.trim())
         .filter(Boolean),
-    ),
+      ...rosterNames,
+    ]),
   ).sort((a, b) => a.localeCompare(b, "zh-CN"));
   const selectedProductionDays = productionDays(
     productionStartedInput,
