@@ -350,19 +350,6 @@ body {
   line-height: 1.75;
 }
 
-.project-leads {
-  max-width: 680px;
-  margin-top: 8px;
-  color: #e0b786;
-  font-size: 14px;
-  line-height: 1.6;
-  letter-spacing: .02em;
-}
-
-.project-leads span {
-  color: #a99fac;
-}
-
 .project-team {
   display: flex;
   flex-wrap: wrap;

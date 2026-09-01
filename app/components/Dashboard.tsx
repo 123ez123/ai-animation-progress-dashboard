@@ -277,12 +277,6 @@ export default function Dashboard() {
             </div>
             <h1 className="project-title">{project.name}</h1>
             <p className="project-tagline">{project.tagline}</p>
-            {project.projectLeads ? (
-              <p className="project-leads">
-                <span>负责人：</span>
-                {project.projectLeads}
-              </p>
-            ) : null}
             {projectTeamMembers.length > 0 ? (
               <div className="project-team">
                 <span>制作人员：</span>
