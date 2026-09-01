@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { isTeamEditor } from "./editor-auth";
 
-type TeamRole = "制作" | "资产";
+type TeamRole = "制作" | "资产" | "平类" | "剪辑";
 
 const schemaSql = `CREATE TABLE IF NOT EXISTS team_members (
   id TEXT PRIMARY KEY,
@@ -37,7 +37,7 @@ function normalizeMonth(value: string | null) {
 }
 
 function normalizeRole(value: unknown): TeamRole {
-  return value === "资产" ? "资产" : "制作";
+  return value === "资产" || value === "平类" || value === "剪辑" ? value : "制作";
 }
 
 export async function GET(request: Request) {

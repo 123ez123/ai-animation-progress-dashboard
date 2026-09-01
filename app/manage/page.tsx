@@ -95,7 +95,7 @@ function productionDays(startedAt: string, endedAt: string) {
 type TeamMember = {
   id: string;
   name: string;
-  role: "制作" | "资产";
+  role: "制作" | "资产" | "平类" | "剪辑";
   target: number;
   actual: number;
 };
@@ -104,7 +104,7 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [name, setName] = useState("");
-  const [role, setRole] = useState<"制作" | "资产">("制作");
+  const [role, setRole] = useState<TeamMember["role"]>("制作");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"success" | "error" | "">("");
@@ -229,9 +229,11 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
       </div>
       <div className="team-add-row">
         <input placeholder="输入姓名" value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addMember(); }} />
-        <select value={role} onChange={(event) => setRole(event.target.value as "制作" | "资产")}>
+        <select value={role} onChange={(event) => setRole(event.target.value as TeamMember["role"])}>
           <option value="制作">制作（分钟）</option>
           <option value="资产">资产（张数）</option>
+          <option value="平类">平类（张数）</option>
+          <option value="剪辑">剪辑（分钟）</option>
         </select>
         <button type="button" onClick={addMember} disabled={busy || !name.trim()}>添加人员</button>
       </div>
@@ -257,13 +259,15 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
                 onChange={(event) =>
                   setMembers((current) => current.map((item) =>
                     item.id === member.id
-                      ? { ...item, role: event.target.value as "制作" | "资产" }
+                      ? { ...item, role: event.target.value as TeamMember["role"] }
                       : item,
                   ))
                 }
               >
                 <option value="制作">制作（分钟）</option>
                 <option value="资产">资产（张数）</option>
+                <option value="平类">平类（张数）</option>
+                <option value="剪辑">剪辑（分钟）</option>
               </select>
             </label>
             <label>目标<input type="number" min="0" step="0.5" value={member.target} onChange={(event) => setMembers((current) => current.map((item) => item.id === member.id ? { ...item, target: Number(event.target.value) } : item))} /></label>

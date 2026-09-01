@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 type TeamMember = {
   id: string;
   name: string;
-  role: "制作" | "资产";
+  role: "制作" | "资产" | "平类" | "剪辑";
   target: number;
   actual: number;
 };
@@ -66,12 +66,12 @@ export default function TeamPage() {
           <div className="team-overview-list">
             {members.map((member) => {
               const percent = member.target > 0 ? Math.min(100, Math.round((member.actual / member.target) * 100)) : 0;
-              const unit = member.role === "资产" ? "张" : "分钟";
+              const unit = member.role === "资产" || member.role === "平类" ? "张" : "分钟";
               return (
-                <article className={`team-overview-row ${member.role === "资产" ? "is-assets" : "is-production"}`} key={member.id}>
+                <article className={`team-overview-row ${member.role === "制作" ? "is-production" : member.role === "资产" ? "is-assets" : member.role === "平类" ? "is-graphics" : "is-editing"}`} key={member.id}>
                   <div className="team-progress-row-head">
                     <strong>{member.name}</strong>
-                    <span className="team-role">{member.role === "资产" ? "资产" : "制作"}</span>
+                    <span className="team-role">{member.role}</span>
                     <b>{member.actual} / {member.target} {unit}</b>
                   </div>
                   <div className="team-progress-track"><i style={{ width: `${percent}%` }} /></div>
