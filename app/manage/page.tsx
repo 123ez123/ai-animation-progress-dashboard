@@ -100,7 +100,7 @@ type TeamMember = {
   actual: number;
 };
 
-function TeamManager() {
+export function TeamManager() {
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [name, setName] = useState("");
@@ -605,15 +605,18 @@ export default function ManagePage() {
             <span className="manage-kicker">动画项目 · 数据管理</span>
             <h1>项目数据管理</h1>
           </div>
-          <Link
-            href={selectedId ? `/?project=${encodeURIComponent(selectedId)}` : "/"}
-            className="back-link"
-          >
-            查看进度面板 ↗
-          </Link>
+          <div className="team-page-links">
+            <Link href="/team/manage" className="back-link">
+              人员进度设置 ↗
+            </Link>
+            <Link
+              href={selectedId ? `/?project=${encodeURIComponent(selectedId)}` : "/"}
+              className="back-link"
+            >
+              查看进度面板 ↗
+            </Link>
+          </div>
         </header>
-
-        <TeamManager />
 
         <nav className="manage-tabs" aria-label="选择编辑项目">
           {projects.map((project) => (

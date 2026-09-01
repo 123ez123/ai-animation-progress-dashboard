@@ -906,6 +906,66 @@ body {
 .team-manager-message { color: #a99fac; font-size: 12px; }
 .team-manager-message { margin: 13px 0 0; }
 
+.team-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.team-settings-intro {
+  max-width: 780px;
+  margin: 2px 0 24px;
+  color: #afa4ae;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.team-overview {
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid rgba(238,218,198,.14);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 86% 0%, rgba(210,165,112,.12), transparent 26%),
+    rgba(255,255,255,.045);
+  box-shadow: 0 28px 60px rgba(0,0,0,.18);
+}
+
+.team-overview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 34px;
+}
+
+.team-overview-head h2 {
+  margin: 7px 0 0;
+  color: #f1e9df;
+  font-size: clamp(25px, 3vw, 34px);
+}
+
+.team-overview-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.team-overview-row {
+  padding: 20px;
+  border: 1px solid rgba(235,216,196,.11);
+  border-radius: 16px;
+  background: rgba(11,10,17,.16);
+}
+
+.team-overview-row .team-progress-row-head { margin-bottom: 12px; }
+
+@media (max-width: 720px) {
+  .team-overview-head { flex-direction: column; }
+  .team-overview-list { grid-template-columns: 1fr; }
+  .team-page-links { justify-content: flex-start; }
+}
+
 @media (max-width: 620px) {
   .team-manager-heading,
   .team-add-row,
