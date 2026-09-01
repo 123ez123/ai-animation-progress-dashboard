@@ -1172,6 +1172,23 @@ body {
   color: #211b27;
 }
 
+.field .project-visibility {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #e3d5c7;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.field .project-visibility input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #d2a570;
+  box-shadow: none;
+}
+
 .field-help {
   display: block;
   margin-top: 7px;

@@ -335,6 +335,7 @@ const emptyProject: Project = {
   delivered: 0,
   accent: "#d98276",
   coverImage: "",
+  visibleOnHome: true,
   updatedAt: new Date().toISOString(),
   sortOrder: 99,
 };
@@ -810,6 +811,18 @@ export default function ManagePage() {
               <small className="field-help">
                 多人请用顿号、逗号或空格分隔，前台会完整显示在片名下方。
               </small>
+            </div>
+            <div className="field full">
+              <label className="project-visibility" htmlFor="visible-on-home">
+                <input
+                  id="visible-on-home"
+                  type="checkbox"
+                  checked={draft.visibleOnHome}
+                  onChange={(event) => update("visibleOnHome", event.target.checked)}
+                />
+                <span>在首页显示此项目</span>
+              </label>
+              <small className="field-help">关闭后项目仅在后台保留，首页项目列表不再显示。</small>
             </div>
             <div className="field full">
               <label htmlFor="cover">项目封面</label>

@@ -14,6 +14,7 @@ type ProjectPayload = {
   delivered?: number;
   accent?: string;
   coverImage?: string;
+  visibleOnHome?: boolean;
   sortOrder?: number;
 };
 
@@ -31,6 +32,7 @@ const schemaSql = `CREATE TABLE IF NOT EXISTS projects (
   delivered INTEGER NOT NULL,
   accent TEXT NOT NULL,
   cover_image TEXT NOT NULL DEFAULT '',
+  visible_on_home INTEGER NOT NULL DEFAULT 1,
   updated_at TEXT NOT NULL,
   sort_order INTEGER NOT NULL
 )`;
@@ -122,6 +124,11 @@ async function ensureDatabase() {
       .prepare(
         "ALTER TABLE projects ADD COLUMN project_leads TEXT NOT NULL DEFAULT ''",
       )
+      .run();
+  }
+  if (!columns.results.some((column) => column.name === "visible_on_home")) {
+    await binding
+      .prepare("ALTER TABLE projects ADD COLUMN visible_on_home INTEGER NOT NULL DEFAULT 1")
       .run();
   }
   const episodeColumns = await binding
@@ -216,6 +223,7 @@ function normalize(payload: ProjectPayload) {
       ) && String(payload.coverImage).length <= 1_500_000
         ? String(payload.coverImage)
         : "",
+    visibleOnHome: payload.visibleOnHome !== false,
     sortOrder: Math.round(Number(payload.sortOrder ?? 99)),
   };
 }
@@ -235,6 +243,7 @@ function mapProject(row: Record<string, unknown>) {
     delivered: row.delivered,
     accent: row.accent,
     coverImage: row.cover_image ?? "",
+    visibleOnHome: Number(row.visible_on_home ?? 1) !== 0,
     updatedAt: row.updated_at,
     sortOrder: row.sort_order,
   };
@@ -371,9 +380,9 @@ export async function POST(request: Request) {
       .prepare(
         `INSERT INTO projects (
           id, name, code, tagline, project_leads, status, total_episodes, script_done,
-          assets_done, production_done, delivered, accent, cover_image,
+          assets_done, production_done, delivered, accent, cover_image, visible_on_home,
           updated_at, sort_order
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         id,
@@ -389,6 +398,7 @@ export async function POST(request: Request) {
         payload.delivered,
         payload.accent,
         payload.coverImage,
+        payload.visibleOnHome ? 1 : 0,
         now,
         payload.sortOrder,
       )
@@ -419,7 +429,7 @@ export async function PUT(request: Request) {
         `UPDATE projects SET
           name = ?, code = ?, tagline = ?, project_leads = ?, status = ?, total_episodes = ?,
           script_done = ?, assets_done = ?, production_done = ?, delivered = ?,
-          accent = ?, cover_image = ?, updated_at = ?, sort_order = ?
+          accent = ?, cover_image = ?, visible_on_home = ?, updated_at = ?, sort_order = ?
         WHERE id = ?`,
       )
       .bind(
@@ -435,6 +445,7 @@ export async function PUT(request: Request) {
         payload.delivered,
         payload.accent,
         payload.coverImage,
+        payload.visibleOnHome ? 1 : 0,
         now,
         payload.sortOrder,
         raw.id,

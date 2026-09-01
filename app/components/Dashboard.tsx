@@ -25,6 +25,7 @@ export type Project = {
   delivered: number;
   accent: string;
   coverImage: string;
+  visibleOnHome: boolean;
   episodeProgress?: EpisodeStage[];
   episodeOverrides?: number[];
   episodeAssignees?: string[];
@@ -162,16 +163,17 @@ export default function Dashboard() {
         setTeamMembers([]);
       }
       setProjects(data.projects);
+      const visibleProjects = data.projects.filter((project) => project.visibleOnHome);
       setSelectedId((current) => {
-        if (data.projects.some((project) => project.id === current)) {
+        if (visibleProjects.some((project) => project.id === current)) {
           return current;
         }
         const requestedId = new URLSearchParams(window.location.search).get(
           "project",
         );
-        return data.projects.some((project) => project.id === requestedId)
+        return visibleProjects.some((project) => project.id === requestedId)
           ? String(requestedId)
-          : (data.projects[0]?.id ?? "");
+          : (visibleProjects[0]?.id ?? "");
       });
       setError("");
     } catch (loadError) {
@@ -195,13 +197,17 @@ export default function Dashboard() {
     };
   }, []);
 
+  const visibleProjects = useMemo(
+    () => projects.filter((item) => item.visibleOnHome),
+    [projects],
+  );
   const project = useMemo(
-    () => projects.find((item) => item.id === selectedId) ?? projects[0],
-    [projects, selectedId],
+    () => visibleProjects.find((item) => item.id === selectedId) ?? visibleProjects[0],
+    [visibleProjects, selectedId],
   );
 
   if (error) return <main className="error-state">{error}</main>;
-  if (!project) return <main className="loading-state">正在载入制作进度…</main>;
+  if (!project) return <main className="loading-state">{projects.length ? "暂时没有显示中的项目" : "正在载入制作进度…"}</main>;
 
   const overall = weightedProgress(project);
   const deliveryProgress = clampProgress(
@@ -251,7 +257,7 @@ export default function Dashboard() {
 
       <div className="content">
         <nav className="project-nav" aria-label="切换项目">
-          {projects.map((item) => (
+          {visibleProjects.map((item) => (
             <button
               className={`project-pill ${item.id === project.id ? "active" : ""}`}
               key={item.id}
