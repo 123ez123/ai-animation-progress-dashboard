@@ -107,6 +107,14 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
   const [role, setRole] = useState<"制作" | "资产">("制作");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"success" | "error" | "">("");
+  const [savingMemberId, setSavingMemberId] = useState("");
+  const [savedMemberId, setSavedMemberId] = useState("");
+
+  function showMessage(text: string, tone: "success" | "error") {
+    setMessage(text);
+    setMessageTone(tone);
+  }
 
   const load = useCallback(async () => {
     const response = await fetch(`/api/team?month=${month}`, { cache: "no-store" });
@@ -125,6 +133,7 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
   async function addMember() {
     if (!name.trim()) return;
     setBusy(true);
+    setMessage("");
     try {
       const response = await fetch("/api/team", {
         method: "POST",
@@ -139,15 +148,18 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
       setName("");
       await load();
       window.dispatchEvent(new Event("team-roster-updated"));
-      setMessage("人员已添加");
+      showMessage("人员已添加", "success");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "添加人员失败");
+      showMessage(error instanceof Error ? error.message : "添加人员失败", "error");
     }
     setBusy(false);
   }
 
   async function saveMember(member: TeamMember) {
     setBusy(true);
+    setSavingMemberId(member.id);
+    setSavedMemberId("");
+    setMessage("");
     try {
       const response = await fetch("/api/team", {
         method: "PUT",
@@ -166,23 +178,37 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error ?? "保存人员进度失败");
+      await load();
       window.dispatchEvent(new Event("team-roster-updated"));
-      setMessage(`${member.name} 的 ${month} 目标已保存`);
+      setSavedMemberId(member.id);
+      showMessage(`已保存：${member.name} · ${month}`, "success");
+      window.setTimeout(() => {
+        setSavedMemberId((current) => current === member.id ? "" : current);
+      }, 1800);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "保存人员进度失败");
+      showMessage(error instanceof Error ? error.message : "保存人员进度失败", "error");
     }
+    setSavingMemberId("");
     setBusy(false);
   }
 
   async function removeMember(member: TeamMember) {
     if (!window.confirm(`确定移除 ${member.name} 吗？历史月度数据也会一并删除。`)) return;
     setBusy(true);
-    await fetch(`/api/team?id=${encodeURIComponent(member.id)}`, {
-      method: "DELETE",
-      headers: { "x-team-editor-password": editorPassword },
-    });
-    await load();
-    window.dispatchEvent(new Event("team-roster-updated"));
+    setMessage("");
+    try {
+      const response = await fetch(`/api/team?id=${encodeURIComponent(member.id)}`, {
+        method: "DELETE",
+        headers: { "x-team-editor-password": editorPassword },
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "移除人员失败");
+      await load();
+      window.dispatchEvent(new Event("team-roster-updated"));
+      showMessage(`已移除：${member.name}`, "success");
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : "移除人员失败", "error");
+    }
     setBusy(false);
   }
 
@@ -193,10 +219,13 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
           <span className="section-kicker">人员与月度目标</span>
           <h2>制作人员名单</h2>
         </div>
-        <label>
-          统计月份
-          <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
-        </label>
+        <div className="team-manager-heading-actions">
+          {message ? <p className={`team-manager-message ${messageTone}`} role="status">{message}</p> : null}
+          <label>
+            统计月份
+            <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+          </label>
+        </div>
       </div>
       <div className="team-add-row">
         <input placeholder="输入姓名" value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addMember(); }} />
@@ -239,13 +268,14 @@ export function TeamManager({ editorPassword }: { editorPassword: string }) {
             </label>
             <label>目标<input type="number" min="0" step="0.5" value={member.target} onChange={(event) => setMembers((current) => current.map((item) => item.id === member.id ? { ...item, target: Number(event.target.value) } : item))} /></label>
             <label>实际<input type="number" min="0" step="0.5" value={member.actual} onChange={(event) => setMembers((current) => current.map((item) => item.id === member.id ? { ...item, actual: Number(event.target.value) } : item))} /></label>
-            <button type="button" className="team-save-button" disabled={busy} onClick={() => saveMember(member)}>保存</button>
+            <button type="button" className={`team-save-button ${savedMemberId === member.id ? "is-saved" : ""}`} disabled={busy} onClick={() => saveMember(member)}>
+              {savingMemberId === member.id ? "保存中…" : savedMemberId === member.id ? "已保存 ✓" : "保存"}
+            </button>
             <button type="button" className="team-remove-button" disabled={busy} onClick={() => removeMember(member)}>移除</button>
           </div>
         ))}
         {members.length === 0 ? <p className="team-manager-empty">还没有人员，请先添加名单。</p> : null}
       </div>
-      {message ? <p className="team-manager-message">{message}</p> : null}
     </section>
   );
 }

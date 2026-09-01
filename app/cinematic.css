@@ -838,6 +838,12 @@ body {
   margin-bottom: 17px;
 }
 
+.team-manager-heading-actions {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+}
+
 .team-manager-heading h2 {
   margin: 6px 0 0;
   color: #f1e9df;
@@ -904,7 +910,17 @@ body {
 .team-remove-button { color: #b99191; }
 .team-manager-empty,
 .team-manager-message { color: #a99fac; font-size: 12px; }
-.team-manager-message { margin: 13px 0 0; }
+.team-manager-message {
+  margin: 0 0 4px;
+  padding: 8px 11px;
+  border: 1px solid rgba(235,216,196,.14);
+  border-radius: 9px;
+  background: rgba(255,255,255,.045);
+  white-space: nowrap;
+}
+.team-manager-message.success { color: #a9cfaa; border-color: rgba(137,190,143,.35); }
+.team-manager-message.error { color: #e4a2a0; border-color: rgba(211,126,123,.35); }
+.team-save-button.is-saved { color: #1e2921; background: #a9cfaa; border-color: #a9cfaa; }
 
 .team-page-links {
   display: flex;
@@ -1027,6 +1043,8 @@ body {
   .team-manager-heading,
   .team-add-row,
   .team-manager-row { align-items: stretch; flex-wrap: wrap; }
+  .team-manager-heading-actions { width: 100%; align-items: stretch; flex-wrap: wrap; }
+  .team-manager-message { white-space: normal; }
   .team-manager-heading label { width: 100%; }
   .team-manager-row { gap: 8px; }
   .team-member-name { width: 100%; }
