@@ -896,15 +896,10 @@ body {
   border-top: 1px solid rgba(235,216,196,.08);
 }
 
-.team-manager-person {
-  min-width: 140px;
-  display: grid;
-  gap: 4px;
-  margin-right: auto;
-}
-
-.team-manager-person strong { color: #eee4da; font-size: 14px; }
-.team-manager-person span { color: #9f95a1; font-size: 11px; }
+.team-member-name { min-width: 122px; }
+.team-member-name input { width: 112px; }
+.team-member-role { min-width: 104px; }
+.team-member-role select { width: 104px; }
 .team-manager-row label input { width: 94px; }
 .team-remove-button { color: #b99191; }
 .team-manager-empty,
@@ -917,7 +912,7 @@ body {
   .team-manager-row { align-items: stretch; flex-wrap: wrap; }
   .team-manager-heading label { width: 100%; }
   .team-manager-row { gap: 8px; }
-  .team-manager-person { width: 100%; }
+  .team-member-name { width: 100%; }
   .team-manager-row label { flex: 1; }
   .team-manager-row label input { width: 100%; }
 }

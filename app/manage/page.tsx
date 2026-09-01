@@ -149,10 +149,18 @@ function TeamManager() {
       const response = await fetch("/api/team", {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ month, memberId: member.id, target: member.target, actual: member.actual }),
+        body: JSON.stringify({
+          month,
+          memberId: member.id,
+          name: member.name,
+          role: member.role,
+          target: member.target,
+          actual: member.actual,
+        }),
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error ?? "保存人员进度失败");
+      window.dispatchEvent(new Event("team-roster-updated"));
       setMessage(`${member.name} 的 ${month} 目标已保存`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "保存人员进度失败");
@@ -165,6 +173,7 @@ function TeamManager() {
     setBusy(true);
     await fetch(`/api/team?id=${encodeURIComponent(member.id)}`, { method: "DELETE" });
     await load();
+    window.dispatchEvent(new Event("team-roster-updated"));
     setBusy(false);
   }
 
@@ -191,7 +200,34 @@ function TeamManager() {
       <div className="team-manager-list">
         {members.map((member) => (
           <div className="team-manager-row" key={member.id}>
-            <div className="team-manager-person"><strong>{member.name}</strong><span>{member.role === "资产" ? "按张数" : "按分钟"}</span></div>
+            <label className="team-member-name">
+              姓名
+              <input
+                value={member.name}
+                maxLength={30}
+                onChange={(event) =>
+                  setMembers((current) => current.map((item) =>
+                    item.id === member.id ? { ...item, name: event.target.value } : item,
+                  ))
+                }
+              />
+            </label>
+            <label className="team-member-role">
+              类型
+              <select
+                value={member.role}
+                onChange={(event) =>
+                  setMembers((current) => current.map((item) =>
+                    item.id === member.id
+                      ? { ...item, role: event.target.value as "制作" | "资产" }
+                      : item,
+                  ))
+                }
+              >
+                <option value="制作">制作（分钟）</option>
+                <option value="资产">资产（张数）</option>
+              </select>
+            </label>
             <label>目标<input type="number" min="0" step="0.5" value={member.target} onChange={(event) => setMembers((current) => current.map((item) => item.id === member.id ? { ...item, target: Number(event.target.value) } : item))} /></label>
             <label>实际<input type="number" min="0" step="0.5" value={member.actual} onChange={(event) => setMembers((current) => current.map((item) => item.id === member.id ? { ...item, actual: Number(event.target.value) } : item))} /></label>
             <button type="button" className="team-save-button" disabled={busy} onClick={() => saveMember(member)}>保存</button>

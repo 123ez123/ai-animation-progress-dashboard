@@ -104,13 +104,39 @@ export async function PUT(request: Request) {
       memberId?: string;
       target?: number;
       actual?: number;
+      name?: string;
+      role?: TeamRole;
     };
     const month = normalizeMonth(payload.month ?? null);
     const memberId = String(payload.memberId ?? "").trim();
-    const member = await db().prepare("SELECT id FROM team_members WHERE id = ?").bind(memberId).first();
+    const member = await db()
+      .prepare("SELECT id, name, role FROM team_members WHERE id = ?")
+      .bind(memberId)
+      .first<{ id: string; name: string; role: TeamRole }>();
     if (!member) return Response.json({ error: "人员不存在" }, { status: 400 });
-    const target = Math.max(0, Number(payload.target ?? 0));
-    const actual = Math.max(0, Number(payload.actual ?? 0));
+    const hasName = Object.prototype.hasOwnProperty.call(payload, "name");
+    const hasRole = Object.prototype.hasOwnProperty.call(payload, "role");
+    const hasTarget = Object.prototype.hasOwnProperty.call(payload, "target");
+    const hasActual = Object.prototype.hasOwnProperty.call(payload, "actual");
+    const nextName = hasName ? String(payload.name ?? "").trim().slice(0, 30) : member.name;
+    if (!nextName) return Response.json({ error: "请输入人员姓名" }, { status: 400 });
+
+    if (hasName || hasRole) {
+      await db()
+        .prepare("UPDATE team_members SET name = ?, role = ? WHERE id = ?")
+        .bind(nextName, hasRole ? normalizeRole(payload.role) : member.role, memberId)
+        .run();
+    }
+
+    if (!hasTarget && !hasActual) return Response.json({ ok: true });
+    const current = await db()
+      .prepare(
+        "SELECT target, actual FROM team_monthly_progress WHERE month = ? AND member_id = ?",
+      )
+      .bind(month, memberId)
+      .first<{ target: number; actual: number }>();
+    const target = Math.max(0, Number(hasTarget ? payload.target : current?.target ?? 0));
+    const actual = Math.max(0, Number(hasActual ? payload.actual : current?.actual ?? 0));
     if (!Number.isFinite(target) || !Number.isFinite(actual)) {
       return Response.json({ error: "目标和实际完成量必须是数字" }, { status: 400 });
     }
